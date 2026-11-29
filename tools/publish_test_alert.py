@@ -5,7 +5,7 @@ Tests the integration without a radio. Builds a valid SAME header with
 the current UTC issue time.
 
 Examples:
-  publish_test_alert.py --host 10.70.28.5 --user same --password-file pw.txt \
+  publish_test_alert.py --host 192.168.1.10 --user same --password-file pw.txt \
       --event SVR --locations 012015 012027
   publish_test_alert.py --host localhost --event HUA --minimal
   publish_test_alert.py --host localhost --event TOR --phases start complete \

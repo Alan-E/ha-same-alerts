@@ -84,7 +84,7 @@ Fields the integration doesn't know are ignored, so receivers may add their own.
   "received": "2026-11-29T16:39:14.683682+00:00",
   "receiver_id": "same",
   "frequency_mhz": 162.4,
-  "clip_url": "http://10.70.28.5:8765/clips/20261129T163914Z-b8974dff.mp3",
+  "clip_url": "http://192.168.1.20:8765/clips/20261129T163914Z-b8974dff.mp3",
   "clip_duration": 8.4
 }
 ```
