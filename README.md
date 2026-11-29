@@ -4,9 +4,11 @@ Home Assistant integration for off-air NOAA Weather Radio SAME alerts, received 
 
 It works with any receiver that publishes the [SAME alert MQTT format](docs/mqtt-schema.md) (schema version 1). The reference receiver is **same-receiver** (separate repo): RTL-SDR → `samedec` → MQTT, with alert audio clips.
 
+**New here? Follow the step-by-step [setup guide](docs/setup.md)**: install, counties, phone notifications, dashboard card, testing and troubleshooting. The receiver has its own setup guide in the same-receiver repo. The sections below are reference.
+
 ## Status
 
-Version 0.1.1: setup, filters, alert tracking, entities and the clear action, tested end to end in Home Assistant with synthetic alerts over MQTT. Not built yet: audio clips through Home Assistant (so links work away from home), county names, the notification blueprint.
+Version 0.2.3: alert tracking and filters, county names, phone notification blueprint, audio clips through Home Assistant, dashboard card. Running at home on a live receiver; no real off-air alert received yet beyond tests.
 
 ## Install (manual, until HACS)
 
