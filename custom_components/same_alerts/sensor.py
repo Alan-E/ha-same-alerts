@@ -83,6 +83,8 @@ class AudioLevelSensor(_ReceiverSensor):
             "frequency_mhz": status.get("frequency_mhz"),
             "gain": status.get("gain"),
             "pipeline_restarts": status.get("pipeline_restarts"),
+            "pipeline_stalls": status.get("pipeline_stalls"),
+            "last_audio_at": status.get("last_audio_at"),
             "receiver_version": status.get("version"),
             "status_updated": status.get("updated"),
         }

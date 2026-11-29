@@ -107,6 +107,8 @@ Retained JSON describing receiver health. All fields optional except `schema_ver
 | `last_header_at` | string or null | ISO 8601 UTC |
 | `last_eom_at` | string or null | ISO 8601 UTC, last end-of-message |
 | `pipeline_restarts` | int | Decoder restarts since start |
+| `pipeline_stalls` | int | Restarts caused by the receiver's no-audio watchdog (optional) |
+| `last_audio_at` | string or null | ISO 8601 UTC, last time audio reached the decoder (optional) |
 | `uptime_s` | int | |
 | `updated` | string | ISO 8601 UTC time of this status |
 
