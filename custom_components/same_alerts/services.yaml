@@ -1,0 +1,7 @@
+clear_alerts:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: same_alerts

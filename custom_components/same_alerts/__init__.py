@@ -9,9 +9,13 @@ from datetime import timedelta
 from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryNotReady
+import voluptuous as vol
+
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
+from homeassistant.exceptions import ConfigEntryNotReady, ServiceValidationError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
@@ -49,6 +53,12 @@ _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SENSOR]
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+SERVICE_CLEAR_ALERTS = "clear_alerts"
+ATTR_CONFIG_ENTRY_ID = "config_entry_id"
+CLEAR_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string})
+
 
 @dataclass
 class SameData:
@@ -73,6 +83,38 @@ def settings_from_options(options: dict) -> Settings:
         critical_significance=list(options.get(CONF_CRITICAL, DEFAULT_CRITICAL)),
         update_mode=options.get(CONF_UPDATE_MODE, UPDATE_SAME),
     )
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the clear_alerts action."""
+
+    async def clear_alerts(call: ServiceCall) -> ServiceResponse:
+        entries = hass.config_entries.async_loaded_entries(DOMAIN)
+        wanted = call.data.get(ATTR_CONFIG_ENTRY_ID)
+        if wanted:
+            entries = [e for e in entries if e.entry_id == wanted]
+            if not entries:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="entry_not_found",
+                    translation_placeholders={"entry_id": wanted},
+                )
+        now = dt_util.utcnow()
+        cleared = 0
+        for entry in entries:
+            data: SameData = entry.runtime_data
+            count = data.tracker.clear(now)
+            if count:
+                await data.store.async_save(data.tracker.to_dict())
+                async_dispatcher_send(hass, signal_update(entry.entry_id))
+            cleared += count
+        _LOGGER.info("Cleared %d active alert(s)", cleared)
+        return {"cleared": cleared}
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_CLEAR_ALERTS, clear_alerts, schema=CLEAR_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SameConfigEntry) -> bool:

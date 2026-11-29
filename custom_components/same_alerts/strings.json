@@ -95,22 +95,55 @@
       }
     },
     "sensor": {
-      "active_alerts": {"name": "Active alerts"},
-      "audio_level": {"name": "Receiver audio level"},
-      "last_header": {"name": "Last header received"}
+      "active_alerts": {
+        "name": "Active alerts"
+      },
+      "audio_level": {
+        "name": "Receiver audio level"
+      },
+      "last_header": {
+        "name": "Last header received"
+      }
     },
     "binary_sensor": {
-      "warning_active": {"name": "Warning active"},
-      "watch_active": {"name": "Watch active"},
-      "emergency_active": {"name": "Emergency active"},
-      "statement_active": {"name": "Statement active"},
-      "receiver": {"name": "Receiver"}
+      "warning_active": {
+        "name": "Warning active"
+      },
+      "watch_active": {
+        "name": "Watch active"
+      },
+      "emergency_active": {
+        "name": "Emergency active"
+      },
+      "statement_active": {
+        "name": "Statement active"
+      },
+      "receiver": {
+        "name": "Receiver"
+      }
     }
   },
   "issues": {
     "unsupported_schema": {
       "title": "SAME receiver sends an unsupported message format",
       "description": "Messages on {topic} use schema version {version}, which this version of SAME Weather Radio Alerts doesn't support. Those alerts are being ignored. Update the integration, or check the receiver."
+    }
+  },
+  "services": {
+    "clear_alerts": {
+      "name": "Clear alerts",
+      "description": "Ends every active alert now, e.g. after a test or a false alarm. The same broadcast heard again stays silent; a new or extended alert notifies as usual.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Receiver entry",
+          "description": "Only clear alerts for this SAME Alerts entry. Leave empty for all."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "No loaded SAME Alerts entry with ID {entry_id}."
     }
   }
 }

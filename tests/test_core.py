@@ -190,6 +190,18 @@ def test_update_modes(mode, expected):
     assert t.process(msg(hdr(issue="3331640", dur="0100")), NOW + dt.timedelta(minutes=15)).notify == expected
 
 
+def test_clear_ends_active_alerts_but_keeps_repeats_silent():
+    t = tracker()
+    t.process(msg(hdr()), NOW)
+    t.process(msg(hdr(evt="HUA", dur="1200")), NOW)
+    assert t.clear(NOW) == 2
+    assert t.active(NOW) == []
+    assert t.clear(NOW) == 0
+    assert t.process(msg(hdr()), NOW).kind == A.REPEAT
+    # a different, later header is a new alert again
+    assert t.process(msg(hdr(issue="3331640", dur="0100")), NOW + dt.timedelta(minutes=15)).kind == A.NEW
+
+
 def test_persistence_round_trip_and_prune():
     t = tracker()
     t.process(msg(hdr()), NOW)

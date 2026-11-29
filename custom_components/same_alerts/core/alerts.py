@@ -43,6 +43,9 @@ UPDATE_NONE = "none"
 
 KEEP_AFTER_EXPIRY = dt.timedelta(hours=24)
 
+# superseded_by value for alerts ended by the clear action
+CLEARED = "cleared"
+
 # Codes the user can pick; anything else counts as unknown for filtering.
 SELECTABLE_EVENTS = frozenset(all_known_events())
 
@@ -144,6 +147,20 @@ class AlertTracker:
         alerts = [a for a in self.alerts.values() if a.is_active(now)]
         return sorted(alerts, key=lambda a: (-SIGNIFICANCE_LEVELS.get(effective_significance(a.significance), 0),
                                              a.expires))
+
+    def clear(self, now: dt.datetime) -> int:
+        """End every active alert now. Returns how many were cleared.
+
+        Cleared alerts are kept until they expire, so the same header heard
+        again stays a silent repeat instead of notifying a second time.
+        """
+        cleared = 0
+        for alert in self.alerts.values():
+            if alert.is_active(now):
+                alert.superseded_locations = sorted(set(alert.matched_locations))
+                alert.superseded_by = CLEARED
+                cleared += 1
+        return cleared
 
     def prune(self, now: dt.datetime) -> bool:
         """Forget alerts long expired. Returns True if anything was removed."""

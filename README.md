@@ -6,7 +6,7 @@ It works with any receiver that publishes the [SAME alert MQTT format](docs/mqtt
 
 ## Status
 
-Version 0.1.0: setup, filters, alert tracking and entities are written; not yet tested in a running Home Assistant. Not built yet: audio clips through Home Assistant (so links work away from home), county names, the notification blueprint.
+Version 0.1.1: setup, filters, alert tracking, entities and the clear action, tested end to end in Home Assistant with synthetic alerts over MQTT. Not built yet: audio clips through Home Assistant (so links work away from home), county names, the notification blueprint.
 
 ## Install (manual, until HACS)
 
@@ -37,6 +37,12 @@ Everything except the topic can be changed later under **Configure**.
 | `sensor.<name>_last_header_received` | When the receiver last decoded a header |
 
 Receiver entities exist only when a specific receiver ID is set. Alerts in effect survive a Home Assistant restart.
+
+## Actions
+
+| Action | What it does |
+|---|---|
+| `same_alerts.clear_alerts` | Ends every active alert now (after a test or a false alarm). Optional `config_entry_id` limits it to one entry. Returns `{"cleared": n}`. The same broadcast heard again stays silent; a new or extended alert notifies as usual |
 
 ## Testing without a radio
 
