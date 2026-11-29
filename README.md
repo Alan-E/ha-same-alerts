@@ -12,6 +12,7 @@ It works with any receiver that publishes the [SAME alert MQTT format](docs/mqtt
 - Alert audio clips linked in notifications and shown in the media browser.
 - A notification blueprint: you pick the phones; Watches send a normal push, Warnings a critical alert.
 - Repeated broadcasts of the same alert don't notify twice.
+- Extensions and re-issues are matched to the alert still in effect and notified as updates ("now until 5:15 PM"). A setting picks how updates notify: same as new (default), normal, or none. SAME can't tell an extension from a second storm, so the default errs on the side of alerting. See [Integration behaviour](docs/mqtt-schema.md#integration-behaviour).
 
 ## Testing without a radio
 

@@ -56,7 +56,7 @@ Fields the integration doesn't know are ignored, so receivers may add their own.
 
 ### Rules
 
-- **Alert identity.** The integration treats messages with the same `header` as the same alert. NWS repeats alerts on the air; a repeated header updates the existing alert instead of creating a new one or sending a second notification.
+- **Alert identity.** Messages with the same `header` are the same alert. A repeated header (the same transmission heard again) updates the existing alert and never notifies a second time. See [Integration behaviour](#integration-behaviour) for how different headers are matched as updates.
 - **start / complete.** A receiver may send only `complete`, or only one message with no `phase`. If it sends both, `start` lets the integration notify without waiting for the message audio to end; `complete` adds `clip_url`.
 - **Location codes.** `P` = county subdivision (`0` = whole county), `SS` = state FIPS, `CCC` = county FIPS. `000000` = whole US; `SS000` = whole state.
 - **Times** are UTC with an offset (`+00:00` or `Z`).
@@ -109,6 +109,39 @@ Retained JSON describing receiver health. All fields optional except `schema_ver
 | `pipeline_restarts` | int | Decoder restarts since start |
 | `uptime_s` | int | |
 | `updated` | string | ISO 8601 UTC time of this status |
+
+## Integration behaviour
+
+This section describes what the integration does with the messages. Receivers don't need to do anything for it, and it doesn't change the message format.
+
+### Updates (extensions, re-issues)
+
+SAME has no tracking number, so nothing in a header says "this extends the earlier warning". An extension arrives as a new header with a new issue time and usually a new valid period. On its own, the integration can't tell an extended warning from a second, separate warning for the same area.
+
+A new alert (a header not seen before) is treated as an **update** of an earlier alert when all of these hold:
+
+1. Same `originator_code`, `event_code` and station (the 8-character field after the issue time in the header).
+2. The earlier alert is still active: its expiry time hasn't passed.
+3. They share at least one location code, after both have passed the user's location and event filters. A whole-state code (`PSS000`) overlaps every county in that state, and `000000` overlaps everything.
+
+When it matches:
+
+- The new alert supersedes the earlier one for the locations they share, with the new expiry time.
+- Locations only in the earlier alert stay active until the earlier alert's own expiry.
+- The alert carries `updates: <earlier alert id>`, and its notification is worded as an update, e.g. "Severe Thunderstorm Warning updated — now until 5:15 PM".
+- If several earlier alerts match, the most recently issued one is used.
+
+### Update notifications setting
+
+The user chooses how updates notify:
+
+| Option | Effect |
+|---|---|
+| **Same as new** (default) | Notify exactly as for a new alert of that significance (Warning = critical, Watch = normal) |
+| **Normal** | Always a normal, non-critical notification |
+| **None** | Update the entities silently |
+
+The default is "same as new" because an apparent update may really be a second storm. Users who find that noisy can lower it.
 
 ## Versioning
 
