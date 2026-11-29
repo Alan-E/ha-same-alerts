@@ -51,8 +51,27 @@ Receiver entities exist only when a specific receiver ID is set. Alerts in effec
 - Pick the Alert event entity and one or more Companion app phones (`notify` entities of the Mobile App integration).
 - Alerts the integration marks `critical` (Warnings by default) are critical alerts: iOS `interruption-level: critical` with a volume setting, Android alarm stream. Other alerts are time-sensitive (iOS) / high priority (Android).
 - Updates and extensions notify according to the integration's update setting. They replace the earlier notification for the same alert (same `tag`).
-- When the clip is saved, the notification is replaced quietly with a **Listen** button. The link only works where the receiver is reachable.
+- **Open when tapped**: a dashboard path or URL for new alerts and updates (empty = the app's default page).
+- When the clip is saved, the notification is replaced quietly with the audio: tapping it opens the clip; on iPhone a long-press plays it inside the notification (attached lazily, so nothing is downloaded until you open it). A **Listen** button is included too. The audio only works where the receiver is reachable.
 - Optional extra actions (lights, speakers) run after a notifying alert; the variable `alert` holds the event attributes.
+
+## Dashboard card
+
+A markdown card that lists active alerts (red for Warnings/Emergencies, orange for Watches, blue otherwise) and hides itself when there are none:
+
+```yaml
+type: markdown
+title: NOAA Weather Radio
+content: >-
+  {%- set alerts = state_attr('sensor.same_alerts_active_alerts', 'alerts') or [] -%}
+  {%- for a in alerts %}
+  <ha-alert alert-type="{{ {'Warning':'error','Emergency':'error','Watch':'warning'}.get(a.significance,'info') }}" title="{{ a.headline }}">{{ a.locations | join(', ') }} · issued {{ as_timestamp(a.issued) | timestamp_custom('%-I:%M %p') }}{% if a.clip_url %} · <a href="{{ a.clip_url }}" target="_blank">▶ Listen</a>{% endif %}</ha-alert>
+  {% endfor %}
+visibility:
+  - condition: numeric_state
+    entity: sensor.same_alerts_active_alerts
+    above: 0
+```
 
 ## Testing without a radio
 

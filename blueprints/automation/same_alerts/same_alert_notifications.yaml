@@ -54,11 +54,22 @@ blueprint:
           default: true
           selector:
             boolean: {}
+        tap_url:
+          name: Open when tapped
+          description: >
+            Dashboard path (for example /lovelace/home) or full URL to open
+            when an alert notification is tapped. Leave empty to open the
+            app's default page. Once the audio is ready, tapping opens the
+            audio instead.
+          default: ""
+          selector:
+            text: {}
         clip_followup:
-          name: Add a "Listen" button when the audio clip is ready
+          name: Add the audio when the clip is ready
           description: >
             Replaces the notification quietly once the receiver has saved the
-            alert's audio. The clip link only works where the receiver is
+            alert's audio: tap it to play, or (iPhone) long-press it to play it
+            in the notification. The audio only works where the receiver is
             reachable (usually your home network).
           default: true
           selector:
@@ -83,6 +94,7 @@ variables:
   critical_volume: !input critical_volume
   android_alarm_stream: !input android_alarm_stream
   clip_followup: !input clip_followup
+  tap_url: !input tap_url
   # Prefer the state carried by the trigger; fall back to the entity's current state.
   alert: >-
     {{ dict(trigger.to_state.attributes) if (trigger.to_state is defined and trigger.to_state)
@@ -131,22 +143,22 @@ actions:
                     is_apple: "{{ device_attr(dev, 'manufacturer') == 'Apple' }}"
                     notify_action: "notify.mobile_app_{{ device_attr(dev, 'name') | slugify }}"
                     push_data: >-
+                      {%- set d = {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions} -%}
                       {%- if is_apple -%}
+                        {%- if tap_url -%}{%- set d = dict(d, url=tap_url) -%}{%- endif -%}
                         {%- if level == 'critical' -%}
-                          {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
-                              'push': {'interruption-level': 'critical',
-                                       'sound': {'name': 'default', 'critical': 1, 'volume': critical_volume | float}}} }}
+                          {{ dict(d, push={'interruption-level': 'critical',
+                                           'sound': {'name': 'default', 'critical': 1, 'volume': critical_volume | float}}) }}
                         {%- else -%}
-                          {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
-                              'push': {'interruption-level': 'time-sensitive'}} }}
+                          {{ dict(d, push={'interruption-level': 'time-sensitive'}) }}
                         {%- endif -%}
                       {%- else -%}
-                        {%- set base = {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
-                                       'ttl': 0, 'priority': 'high'} -%}
+                        {%- set d = dict(d, ttl=0, priority='high') -%}
+                        {%- if tap_url -%}{%- set d = dict(d, clickAction=tap_url) -%}{%- endif -%}
                         {%- if level == 'critical' and android_alarm_stream -%}
-                          {{ dict(base, channel='alarm_stream') }}
+                          {{ dict(d, channel='alarm_stream') }}
                         {%- else -%}
-                          {{ dict(base, channel='SAME alerts') }}
+                          {{ dict(d, channel='SAME alerts') }}
                         {%- endif -%}
                       {%- endif -%}
                 - action: "{{ notify_action }}"
@@ -157,7 +169,7 @@ actions:
                     data: "{{ push_data }}"
           - choose: []
             default: !input extra_actions
-      # Audio clip ready: replace the notification quietly with a Listen button
+      # Audio clip ready: replace the notification quietly; tap or long-press plays it
       - conditions:
           - condition: template
             value_template: "{{ kind == 'clip' and clip_followup and clip_url is string and clip_url | length > 0 }}"
@@ -171,10 +183,11 @@ actions:
                     notify_action: "notify.mobile_app_{{ device_attr(dev, 'name') | slugify }}"
                     push_data: >-
                       {%- if is_apple -%}
-                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
+                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions, 'url': clip_url,
+                            'attachment': {'url': clip_url, 'content-type': 'mp3', 'lazy': true},
                             'push': {'interruption-level': 'passive'}} }}
                       {%- else -%}
-                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
+                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions, 'clickAction': clip_url,
                             'channel': 'SAME alert audio', 'importance': 'low'} }}
                       {%- endif -%}
                 - action: "{{ notify_action }}"
