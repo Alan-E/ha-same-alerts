@@ -1,6 +1,7 @@
 {
   "domain": "same_alerts",
   "name": "SAME Weather Radio Alerts",
+  "categories": ["weather_alerts.public_warnings"],
   "codeowners": ["@Alan-E"],
   "config_flow": true,
   "dependencies": ["http", "mqtt"],
