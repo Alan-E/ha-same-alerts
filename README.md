@@ -1,4 +1,4 @@
-# ha-same-alerts (private, in development)
+# ha-same-alerts (in development)
 
 Home Assistant integration for off-air NOAA Weather Radio SAME alerts, received over MQTT.
 
