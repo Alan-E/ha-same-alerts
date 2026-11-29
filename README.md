@@ -12,7 +12,7 @@ Version 0.2.3: alert tracking and filters, county names, phone notification blue
 
 ## Install
 
-**HACS:** HACS → three dots → **Custom repositories** → `https://github.com/Alan-E/ha-same-alerts`, type **Integration** → download **SAME Weather Radio Alerts** → restart Home Assistant.
+**Marketplace** (Home Assistant 2026.11+, formerly HACS): **Settings → Marketplace → Add from link** → `Alan-E/ha-same-alerts` (type **Integration**) → open it → **Install**. Restart if asked.
 
 **Manual:** copy `custom_components/same_alerts` into your `config/custom_components/` folder and restart Home Assistant.
 

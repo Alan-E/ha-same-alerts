@@ -33,12 +33,15 @@ Quick check that alerts reach Home Assistant: go to **Settings → Devices & ser
 
 ## 2. Install the integration
 
-### Option A: HACS (recommended)
+### Option A: Marketplace (recommended, Home Assistant 2026.11 or later)
 
-1. Open **HACS**, click the three dots at the top right, choose **Custom repositories**.
-2. Repository: `https://github.com/Alan-E/ha-same-alerts`, type **Integration**, click **Add**.
-3. Find **SAME Weather Radio Alerts** in HACS, open it, click **Download**.
-4. Restart Home Assistant (**Settings → System →** power icon at the top right **→ Restart Home Assistant**).
+The Marketplace is built into Home Assistant (it replaced HACS in 2026.11). It installs the integration and tells you when a new version is out.
+
+1. Go to **Settings → Marketplace**. The first time, read and accept the warning.
+2. In the upper-right corner, select **Add from link**.
+3. Under **GitHub link**, enter `Alan-E/ha-same-alerts` and select **Add**. If it asks for the **Type**, choose **Integration** and select **Add** again. If you haven't connected a GitHub account yet, it asks you to do that first.
+4. Select **SAME Weather Radio Alerts** in the list, select **Install**, check the version, and select **Install** again.
+5. If Home Assistant asks for a restart (a repair under **Settings → System → Repairs** offers to do it), restart. If the setup page opens on its own, you can go straight to the form described in [section 3](#3-add-and-configure-it).
 
 ### Option B: by hand
 
@@ -231,9 +234,9 @@ The blueprint settings (phones, volume, tap target) are in the automation: **Set
 
 ## 10. Updating and removing
 
-**Updating**: with HACS, update it there and restart. By hand, replace the `custom_components/same_alerts` folder with the new one and restart. Copy the blueprint file again if it changed, then reload automations. Alerts in effect are kept across restarts.
+**Updating**: with the Marketplace, new versions show up as an update like any other Home Assistant update; install it and restart if asked. By hand, replace the `custom_components/same_alerts` folder with the new one and restart. Copy the blueprint file again if it changed, then reload automations. Alerts in effect are kept across restarts.
 
-**Removing**: delete the automation, delete the entry (**Settings → Devices & services → SAME Weather Radio Alerts →** three dots **→ Delete**), then remove the integration in HACS or delete the `custom_components/same_alerts` folder, and restart.
+**Removing**: delete the automation, delete the entry (**Settings → Devices & services → SAME Weather Radio Alerts →** three dots **→ Delete**), then remove the integration in **Settings → Marketplace** (or delete the `custom_components/same_alerts` folder if you installed by hand), and restart.
 
 ## 11. Troubleshooting
 
