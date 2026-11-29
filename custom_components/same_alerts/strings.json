@@ -65,10 +65,10 @@
   "selector": {
     "significance": {
       "options": {
-        "W": "Warnings",
-        "E": "Emergencies",
-        "A": "Watches",
-        "S": "Statements"
+        "w": "Warnings",
+        "e": "Emergencies",
+        "a": "Watches",
+        "s": "Statements"
       }
     },
     "update_mode": {

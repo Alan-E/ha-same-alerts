@@ -69,8 +69,9 @@ def _filter_schema(defaults: dict[str, Any]) -> dict:
             SelectSelectorConfig(options=_event_options(), multiple=True, mode=SelectSelectorMode.DROPDOWN)
         ),
         vol.Required(CONF_ALLOW_UNKNOWN, default=defaults.get(CONF_ALLOW_UNKNOWN, True)): BooleanSelector(),
-        vol.Required(CONF_CRITICAL, default=defaults.get(CONF_CRITICAL, DEFAULT_CRITICAL)): SelectSelector(
-            SelectSelectorConfig(options=CRITICAL_CHOICES, multiple=True, translation_key="significance",
+        # Form values are lowercase (translation keys must be); stored values are the SAME letters.
+        vol.Required(CONF_CRITICAL, default=[s.lower() for s in defaults.get(CONF_CRITICAL, DEFAULT_CRITICAL)]): SelectSelector(
+            SelectSelectorConfig(options=[s.lower() for s in CRITICAL_CHOICES], multiple=True, translation_key="significance",
                                  mode=SelectSelectorMode.LIST)
         ),
         vol.Required(CONF_UPDATE_MODE, default=defaults.get(CONF_UPDATE_MODE, UPDATE_SAME)): SelectSelector(
@@ -93,7 +94,7 @@ def _validate_filters(user_input: dict[str, Any]) -> tuple[dict[str, str], dict[
         CONF_LOCATIONS: locations,
         CONF_EVENTS: sorted(user_input.get(CONF_EVENTS, [])),
         CONF_ALLOW_UNKNOWN: bool(user_input.get(CONF_ALLOW_UNKNOWN, True)),
-        CONF_CRITICAL: list(user_input.get(CONF_CRITICAL, [])),
+        CONF_CRITICAL: [s.upper() for s in user_input.get(CONF_CRITICAL, [])],
         CONF_UPDATE_MODE: user_input.get(CONF_UPDATE_MODE, UPDATE_SAME),
     }
     return errors, cleaned
