@@ -7,7 +7,7 @@
         "data": {
           "topic_prefix": "MQTT topic prefix",
           "receiver_id": "Receiver ID",
-          "locations": "Location codes",
+          "locations": "Counties",
           "events": "Alert types",
           "allow_unknown_events": "Accept alert types not in the list",
           "critical_significance": "Critical notifications for",
@@ -16,7 +16,7 @@
         "data_description": {
           "topic_prefix": "First part of the receiver's topics, usually \"same\".",
           "receiver_id": "The receiver's ID from its topics (same/<receiver ID>/alert). Use + for every receiver on this prefix (no receiver health entities then).",
-          "locations": "6-digit SAME codes (PSSCCC): 0 + state FIPS + county FIPS, e.g. 012015. Use SS000 (e.g. 012000) for a whole state. Type a code and press Enter.",
+          "locations": "Search by county or state name, e.g. Charlotte. You can also type a 6-digit SAME code (PSSCCC) and press Enter: 0 + state FIPS + county FIPS, e.g. 012015; a first digit 1–9 is part of a county (1 = northwest … 9 = southeast); SS000 (e.g. 012000) is a whole state.",
           "events": "Tests (Required Weekly/Monthly Test, Practice/Demo) are off by default.",
           "allow_unknown_events": "New or unlisted event codes are let through and treated by their significance letter; unknown significance counts as a Warning.",
           "critical_significance": "Alerts of these significance levels are marked critical for notifications. Others are normal.",
@@ -25,7 +25,7 @@
       }
     },
     "error": {
-      "no_locations": "Enter at least one location code.",
+      "no_locations": "Select at least one county or enter a location code.",
       "invalid_location": "Location codes must be exactly 6 digits.",
       "no_events": "Select at least one alert type.",
       "invalid_prefix": "The topic prefix can't be empty or contain + or #.",
@@ -41,14 +41,14 @@
       "init": {
         "title": "Alert filters and notifications",
         "data": {
-          "locations": "Location codes",
+          "locations": "Counties",
           "events": "Alert types",
           "allow_unknown_events": "Accept alert types not in the list",
           "critical_significance": "Critical notifications for",
           "update_mode": "Notifications for updates and extensions"
         },
         "data_description": {
-          "locations": "6-digit SAME codes (PSSCCC), e.g. 012015. SS000 = whole state.",
+          "locations": "Search by county or state name, or type a 6-digit SAME code and press Enter (part of a county: first digit 1–9; whole state: SS000).",
           "events": "Tests are off by default.",
           "allow_unknown_events": "Unknown significance counts as a Warning.",
           "critical_significance": "Alerts of these significance levels are marked critical.",
@@ -57,7 +57,7 @@
       }
     },
     "error": {
-      "no_locations": "Enter at least one location code.",
+      "no_locations": "Select at least one county or enter a location code.",
       "invalid_location": "Location codes must be exactly 6 digits.",
       "no_events": "Select at least one alert type."
     }

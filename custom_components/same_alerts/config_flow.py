@@ -37,6 +37,7 @@ from .const import (
 )
 from .core.alerts import UPDATE_SAME
 from .core.codes import SIGNIFICANCE_LEVELS, SIGNIFICANCE_NAMES, all_known_events
+from .core.same import location_options
 
 LOCATION_RE = re.compile(r"^\d{6}$")
 RECEIVER_RE = re.compile(r"^[a-z0-9_]+$")
@@ -52,10 +53,17 @@ def _event_options() -> list[SelectOptionDict]:
     ]
 
 
+def _location_options(selected) -> list[SelectOptionDict]:
+    codes = [c.strip() for c in selected if isinstance(c, str) and c.strip()]
+    return [SelectOptionDict(value=code, label=label) for code, label in location_options(codes)]
+
+
 def _filter_schema(defaults: dict[str, Any]) -> dict:
+    selected = defaults.get(CONF_LOCATIONS, [])
     return {
-        vol.Required(CONF_LOCATIONS, default=defaults.get(CONF_LOCATIONS, [])): SelectSelector(
-            SelectSelectorConfig(options=[], multiple=True, custom_value=True)
+        vol.Required(CONF_LOCATIONS, default=selected): SelectSelector(
+            SelectSelectorConfig(options=_location_options(selected), multiple=True, custom_value=True,
+                                 mode=SelectSelectorMode.DROPDOWN, sort=False)
         ),
         vol.Required(CONF_EVENTS, default=defaults.get(CONF_EVENTS, DEFAULT_EVENTS)): SelectSelector(
             SelectSelectorConfig(options=_event_options(), multiple=True, mode=SelectSelectorMode.DROPDOWN)

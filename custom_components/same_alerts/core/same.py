@@ -116,6 +116,37 @@ def location_names(codes) -> list[str]:
     return [location_name(c) for c in codes]
 
 
+def location_label(code: str) -> str:
+    """'Charlotte County, FL (012015)'; just the code when it has no name."""
+    name = location_name(code)
+    return code if name == code else f"{name} ({code})"
+
+
+_BASE_OPTIONS: list[tuple[str, str]] | None = None
+
+
+def location_options(selected=()) -> list[tuple[str, str]]:
+    """(code, label) for every state and county, by state then county name.
+
+    Codes in `selected` that are not in the table (county parts, marine zones)
+    are added first, so saved settings still show with their names.
+    """
+    global _BASE_OPTIONS
+    if _BASE_OPTIONS is None:
+        by_state: dict[str, list[tuple[str, str]]] = {}
+        for fips5, name in COUNTIES.items():
+            by_state.setdefault(fips5[:2], []).append((name, "0" + fips5))
+        opts = []
+        for state, (_abbr, state_name) in sorted(STATES.items(), key=lambda kv: kv[1][1]):
+            whole = f"0{state}000"
+            opts.append((whole, location_label(whole)))
+            opts += [(code, location_label(code)) for _name, code in sorted(by_state.get(state, []))]
+        _BASE_OPTIONS = opts
+    known = {code for code, _ in _BASE_OPTIONS}
+    extra = [(c, location_label(c)) for c in dict.fromkeys(selected) if c not in known]
+    return extra + _BASE_OPTIONS
+
+
 def location_matches(a: str, b: str) -> bool:
     """True when two PSSCCC codes can refer to the same place.
 

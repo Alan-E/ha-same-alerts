@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components"
 
 from core import alerts as A  # noqa: E402
 from core.codes import lookup_event  # noqa: E402
-from core.same import HeaderError, location_matches, location_name, parse_header  # noqa: E402
+from core.same import HeaderError, location_label, location_matches, location_name, location_options, parse_header  # noqa: E402,E501
 
 UTC = dt.timezone.utc
 NOW = dt.datetime(2026, 11, 29, 16, 30, tzinfo=UTC)  # day 333
@@ -278,3 +278,25 @@ def test_parse_range(header, expected):
 def test_parse_range_unsatisfiable(header):
     with pytest.raises(C.RangeNotSatisfiable):
         C.parse_range(header, 100)
+
+
+# ---- config flow location picker -------------------------------------------
+def test_location_label():
+    assert location_label("012015") == "Charlotte County, FL (012015)"
+    assert location_label("012000") == "All of Florida (012000)"
+    assert location_label("075530") == "075530"
+
+
+def test_location_options_cover_states_and_counties():
+    opts = location_options()
+    codes = [c for c, _ in opts]
+    assert len(codes) == len(set(codes)) == 57 + 3235
+    fl = codes.index("012000")
+    assert codes[fl + 1:fl + 3] == ["012001", "012003"]          # Alachua, Baker follow "All of Florida"
+    assert ("012115", "Sarasota County, FL (012115)") in opts
+
+
+def test_location_options_keep_saved_custom_codes_first():
+    opts = location_options(["012015", "112015", "075530", "112015"])
+    assert opts[:2] == [("112015", "Northwest Charlotte County, FL (112015)"), ("075530", "075530")]
+    assert [c for c, _ in opts].count("012015") == 1
