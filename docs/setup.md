@@ -33,7 +33,7 @@ Quick check that alerts reach Home Assistant: go to **Settings → Devices & ser
 
 ## 2. Install the integration
 
-### Option A: HACS (once the repository is public)
+### Option A: HACS (recommended)
 
 1. Open **HACS**, click the three dots at the top right, choose **Custom repositories**.
 2. Repository: `https://github.com/Alan-E/ha-same-alerts`, type **Integration**, click **Add**.
@@ -97,7 +97,7 @@ The integration doesn't send notifications by itself; a blueprint does. A bluepr
 
 - **Import**: go to **Settings → Automations & scenes → Blueprints → Import blueprint**, paste
   `https://github.com/Alan-E/ha-same-alerts/blob/main/blueprints/automation/same_alerts/same_alert_notifications.yaml`
-  and click **Preview**, then **Import blueprint**. (Works once the repository is public.)
+  and click **Preview**, then **Import blueprint**.
 - **By hand**: copy `blueprints/automation/same_alerts/same_alert_notifications.yaml` from the download into `config/blueprints/automation/same_alerts/` (create the folders), then go to **Developer tools → YAML** and click **Automations** under reload (or restart Home Assistant).
 
 ### Create the automation

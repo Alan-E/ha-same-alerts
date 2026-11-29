@@ -10,11 +10,13 @@ It works with any receiver that publishes the [SAME alert MQTT format](docs/mqtt
 
 Version 0.2.3: alert tracking and filters, county names, phone notification blueprint, audio clips through Home Assistant, dashboard card. Running at home on a live receiver; no real off-air alert received yet beyond tests.
 
-## Install (manual, until HACS)
+## Install
 
-1. Set up the MQTT integration, connected to the broker your receiver publishes to.
-2. Copy `custom_components/same_alerts` into your `config/custom_components/` folder and restart Home Assistant.
-3. **Settings → Devices & services → Add integration → SAME Weather Radio Alerts.**
+**HACS:** HACS → three dots → **Custom repositories** → `https://github.com/Alan-E/ha-same-alerts`, type **Integration** → download **SAME Weather Radio Alerts** → restart Home Assistant.
+
+**Manual:** copy `custom_components/same_alerts` into your `config/custom_components/` folder and restart Home Assistant.
+
+Then (the MQTT integration must be set up and connected to the broker your receiver publishes to): **Settings → Devices & services → Add integration → SAME Weather Radio Alerts.**
 
 ## Setup
 
