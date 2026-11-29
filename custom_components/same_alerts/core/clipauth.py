@@ -6,7 +6,9 @@ import hmac
 import re
 import secrets
 
-CLIP_FILENAME_RE = re.compile(r"^([0-9a-f]{40})\.mp3$")
+KEY_RE = re.compile(r"^[0-9a-f]{40}$")
+CLIP_FILENAME_RE = re.compile(r"^([0-9a-f]{40})\.mp3$")        # legacy: <key>.mp3?token=
+TOKEN_FILENAME_RE = re.compile(r"^([0-9a-f]{32})\.mp3$")       # <key>/<token>.mp3
 TOKEN_HEX_LEN = 32
 
 
@@ -27,7 +29,9 @@ def token_valid(secret: str, entry_id: str, key: str, token: str | None) -> bool
 
 
 def clip_path(entry_id: str, key: str, token: str) -> str:
-    return f"/api/same_alerts/clip/{entry_id}/{key}.mp3?token={token}"
+    """Token in the path, not the query: the iOS Companion app encodes '?' into the
+    path when it downloads a relative attachment URL, so a query token is lost."""
+    return f"/api/same_alerts/clip/{entry_id}/{key}/{token}.mp3"
 
 
 class RangeNotSatisfiable(ValueError):

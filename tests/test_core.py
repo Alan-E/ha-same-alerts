@@ -255,10 +255,14 @@ def test_clip_token_stable_and_scoped():
 
 
 def test_clip_path_matches_view_filename():
-    path = C.clip_path("entry1", KEY, "tok")
-    assert path == f"/api/same_alerts/clip/entry1/{KEY}.mp3?token=tok"
-    assert C.CLIP_FILENAME_RE.match(f"{KEY}.mp3")[1] == KEY
+    tok = C.clip_token(SECRET, "entry1", KEY)
+    path = C.clip_path("entry1", KEY, tok)
+    assert path == f"/api/same_alerts/clip/entry1/{KEY}/{tok}.mp3" and "?" not in path
+    *_, key, filename = path.split("/")
+    assert C.KEY_RE.match(key) and C.TOKEN_FILENAME_RE.match(filename)[1] == tok
+    assert C.CLIP_FILENAME_RE.match(f"{KEY}.mp3")[1] == KEY          # legacy form
     assert not C.CLIP_FILENAME_RE.match("../etc.mp3")
+    assert not C.TOKEN_FILENAME_RE.match("../etc.mp3")
 
 
 @pytest.mark.parametrize("header,expected", [

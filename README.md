@@ -57,7 +57,7 @@ Receiver entities exist only when a specific receiver ID is set. Alerts in effec
 
 ## Audio clips
 
-The receiver's `clip_url` usually only works on the home network. The integration serves each clip through Home Assistant at `clip_proxy_url` (`/api/same_alerts/clip/<entry>/<alert>.mp3?token=…`), fetched from the receiver on first play and cached in memory (8 clips). The token is an HMAC of the entry and alert with a per-entry secret kept in the entry's storage, so links keep working across restarts until the alert is forgotten (24 h after it expires). Only `audio/*` responses up to 10 MB are passed through; byte ranges are supported.
+The receiver's `clip_url` usually only works on the home network. The integration serves each clip through Home Assistant at `clip_proxy_url` (`/api/same_alerts/clip/<entry>/<alert>/<token>.mp3`; the token is in the path because the iOS app encodes `?` into the path when it downloads an attachment; the older `?token=` form still works), fetched from the receiver on first play and cached in memory (8 clips). The token is an HMAC of the entry and alert with a per-entry secret kept in the entry's storage, so links keep working across restarts until the alert is forgotten (24 h after it expires). Only `audio/*` responses up to 10 MB are passed through; byte ranges are supported.
 
 ## Dashboard card
 

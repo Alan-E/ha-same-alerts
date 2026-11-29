@@ -2,7 +2,7 @@
 
 The receiver's clip_url is usually only reachable on the home network. This
 view fetches the clip from the receiver and serves it at
-/api/same_alerts/clip/<entry_id>/<alert key>.mp3?token=<token>, so it plays
+/api/same_alerts/clip/<entry_id>/<alert key>/<token>.mp3, so it plays
 wherever the Home Assistant app or browser can reach Home Assistant.
 
 The token is an HMAC of the entry and alert key with a per-entry secret kept
@@ -12,6 +12,7 @@ knows about can be fetched.
 from __future__ import annotations
 
 import logging
+import re
 from collections import OrderedDict
 from http import HTTPStatus
 
@@ -24,7 +25,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN
-from .core.clipauth import CLIP_FILENAME_RE, RangeNotSatisfiable, parse_range, token_valid
+from .core.clipauth import (
+    CLIP_FILENAME_RE,
+    KEY_RE,
+    TOKEN_FILENAME_RE,
+    RangeNotSatisfiable,
+    parse_range,
+    token_valid,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -77,29 +85,45 @@ async def _fetch(hass: HomeAssistant, url: str) -> bytes | None:
         return None
 
 
+_TOKENISH_RE = re.compile(r"(?<![0-9a-f])([0-9a-f]{6})[0-9a-f]{26}(?![0-9a-f])")
+
+
+def _not_found(request: web.Request, reason: str) -> web.Response:
+    # Path only (no query), with anything token-shaped shortened, so logs carry no full token.
+    path = _TOKENISH_RE.sub(r"…", request.path)
+    _LOGGER.warning("Clip request %s rejected: %s (query keys: %s, from %s)",
+                    path, reason, sorted(request.query.keys()), request.remote)
+    return web.Response(status=HTTPStatus.NOT_FOUND)
+
+
 class SameClipView(HomeAssistantView):
-    url = "/api/same_alerts/clip/{entry_id}/{filename}"
+    url = "/api/same_alerts/clip/{entry_id}/{key}/{filename}"
+    extra_urls = ["/api/same_alerts/clip/{entry_id}/{filename}"]  # legacy ?token= links
     name = "api:same_alerts:clip"
     requires_auth = False  # the link token is the authorization
 
-    async def get(self, request: web.Request, entry_id: str, filename: str) -> web.StreamResponse:
+    async def get(self, request: web.Request, entry_id: str, filename: str,
+                  key: str | None = None) -> web.StreamResponse:
         hass: HomeAssistant = request.app["hass"]
-        m = CLIP_FILENAME_RE.match(filename)
+        if key is None:
+            m = CLIP_FILENAME_RE.match(filename)
+            if not m:
+                return _not_found(request, "bad file name")
+            key, token = m[1], request.query.get("token")
+        else:
+            m = TOKEN_FILENAME_RE.match(filename)
+            if not KEY_RE.match(key) or not m:
+                return _not_found(request, "bad path")
+            token = m[1]
         entry = hass.config_entries.async_get_entry(entry_id)
-        if (
-            not m
-            or entry is None
-            or entry.domain != DOMAIN
-            or entry.state is not ConfigEntryState.LOADED
-        ):
-            return web.Response(status=HTTPStatus.NOT_FOUND)
-        key = m[1]
+        if entry is None or entry.domain != DOMAIN or entry.state is not ConfigEntryState.LOADED:
+            return _not_found(request, "unknown or unloaded entry")
         data = entry.runtime_data
-        if not token_valid(data.clip_secret, entry_id, key, request.query.get("token")):
-            return web.Response(status=HTTPStatus.NOT_FOUND)
+        if not token_valid(data.clip_secret, entry_id, key, token):
+            return _not_found(request, "bad or missing token")
         alert = data.tracker.alerts.get(key)
         if alert is None or not alert.clip_url:
-            return web.Response(status=HTTPStatus.NOT_FOUND)
+            return _not_found(request, "unknown alert or no clip")
 
         body = data.clip_cache.get(key)
         if body is None:
