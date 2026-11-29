@@ -91,3 +91,7 @@ python tools/publish_test_alert.py --host <broker> --event SVR --locations 01201
 ```
 
 Not a certified weather radio receiver. Keep at least one other way to receive alerts.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Event code tables follow the sameplace crate of [sameold](https://github.com/cbs228/sameold) (MIT/Apache-2.0); county names are from the US Census Bureau (public domain).
