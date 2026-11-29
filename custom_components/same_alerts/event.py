@@ -36,6 +36,7 @@ class SameAlertEvent(SameEntity, EventEntity):
         alert = result.alert
         attrs = alert.as_dict()
         attrs["notify"] = result.notify
+        attrs["clip_proxy_url"] = self._data.clip_proxy_url(alert)
         attrs["headline"] = headline(alert, result.kind == UPDATE or bool(alert.updates))
         if result.updated_alert is not None:
             attrs["updated_headline"] = headline(result.updated_alert)

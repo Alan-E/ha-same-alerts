@@ -234,3 +234,43 @@ def test_persistence_round_trip_and_prune():
     t2.load(t.to_dict())
     assert t2.process(msg(hdr()), NOW).kind == A.REPEAT
     assert t2.prune(NOW + dt.timedelta(days=2)) and not t2.alerts
+
+
+# ---- clip proxy helpers ----------------------------------------------------
+from core import clipauth as C  # noqa: E402
+
+SECRET = "ab" * 32
+KEY = "e2242318875b8288eb01d9286cb815da08121d12"
+
+
+def test_clip_token_stable_and_scoped():
+    t = C.clip_token(SECRET, "entry1", KEY)
+    assert len(t) == C.TOKEN_HEX_LEN and t == C.clip_token(SECRET, "entry1", KEY)
+    assert C.token_valid(SECRET, "entry1", KEY, t)
+    assert not C.token_valid(SECRET, "entry2", KEY, t)                 # other entry
+    assert not C.token_valid(SECRET, "entry1", "0" * 40, t)            # other alert
+    assert not C.token_valid("cd" * 32, "entry1", KEY, t)              # other secret
+    assert not C.token_valid(SECRET, "entry1", KEY, None)
+    assert not C.token_valid(SECRET, "entry1", KEY, t[:-1])
+
+
+def test_clip_path_matches_view_filename():
+    path = C.clip_path("entry1", KEY, "tok")
+    assert path == f"/api/same_alerts/clip/entry1/{KEY}.mp3?token=tok"
+    assert C.CLIP_FILENAME_RE.match(f"{KEY}.mp3")[1] == KEY
+    assert not C.CLIP_FILENAME_RE.match("../etc.mp3")
+
+
+@pytest.mark.parametrize("header,expected", [
+    (None, None), ("", None), ("bytes=0-", (0, 99)), ("bytes=0-1", (0, 1)),
+    ("bytes=10-200", (10, 99)), ("bytes=-10", (90, 99)), ("bytes=-500", (0, 99)),
+    ("bytes=5-2", None), ("bytes=0-1,5-6", None), ("items=0-1", None), ("bytes=-", None),
+])
+def test_parse_range(header, expected):
+    assert C.parse_range(header, 100) == expected
+
+
+@pytest.mark.parametrize("header", ["bytes=100-", "bytes=-0"])
+def test_parse_range_unsatisfiable(header):
+    with pytest.raises(C.RangeNotSatisfiable):
+        C.parse_range(header, 100)

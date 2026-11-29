@@ -69,8 +69,9 @@ blueprint:
           description: >
             Replaces the notification quietly once the receiver has saved the
             alert's audio: tap it to play, or (iPhone) long-press it to play it
-            in the notification. The audio only works where the receiver is
-            reachable (usually your home network).
+            in the notification. With integration 0.2.0+ the audio comes
+            through Home Assistant, so it plays wherever the app can reach
+            Home Assistant; older versions link to the receiver directly.
           default: true
           selector:
             boolean: {}
@@ -120,6 +121,8 @@ actions:
       level: "{{ alert.notify | default('normal') }}"
       tag: "same-{{ alert.key }}"
       clip_url: "{{ alert.clip_url | default(none) }}"
+      # Through Home Assistant when the integration provides it (works away from home), else direct
+      audio_url: "{{ alert.clip_proxy_url | default(none) or alert.clip_url | default(none) }}"
       issued_local: >
         {{ as_timestamp(alert.issued) | timestamp_custom('%-I:%M %p') if alert.issued else '' }}
       areas: "{{ (alert.active_location_names | default(alert.active_locations | default([]))) | join(', ') }}"
@@ -128,7 +131,7 @@ actions:
         {{ alert.event }} for {{ areas }}. Issued {{ issued_local }}{{ ' by ' ~ alert.originator if alert.originator else '' }}.
         {%- if kind == 'update' and alert.updated_headline is defined %} Replaces: {{ alert.updated_headline }}.{% endif %}
       listen_actions: >
-        {{ [{'action': 'URI', 'title': 'Listen', 'uri': clip_url}] if clip_url else [] }}
+        {{ [{'action': 'URI', 'title': 'Listen', 'uri': audio_url}] if audio_url else [] }}
   - choose:
       # New alert or update that should notify
       - conditions:
@@ -172,7 +175,7 @@ actions:
       # Audio clip ready: replace the notification quietly; tap or long-press plays it
       - conditions:
           - condition: template
-            value_template: "{{ kind == 'clip' and clip_followup and clip_url is string and clip_url | length > 0 }}"
+            value_template: "{{ kind == 'clip' and clip_followup and audio_url is string and audio_url | length > 0 }}"
         sequence:
           - repeat:
               for_each: "{{ phones }}"
@@ -183,11 +186,11 @@ actions:
                     notify_action: "notify.mobile_app_{{ device_attr(dev, 'name') | slugify }}"
                     push_data: >-
                       {%- if is_apple -%}
-                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions, 'url': clip_url,
-                            'attachment': {'url': clip_url, 'content-type': 'mp3', 'lazy': true},
+                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions, 'url': audio_url,
+                            'attachment': {'url': audio_url, 'content-type': 'mp3', 'lazy': true},
                             'push': {'interruption-level': 'passive'}} }}
                       {%- else -%}
-                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions, 'clickAction': clip_url,
+                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions, 'clickAction': audio_url,
                             'channel': 'SAME alert audio', 'importance': 'low'} }}
                       {%- endif -%}
                 - action: "{{ notify_action }}"

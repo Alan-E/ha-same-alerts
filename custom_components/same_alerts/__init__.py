@@ -39,6 +39,7 @@ from .const import (
     signal_receiver,
     signal_update,
 )
+from .clip import ClipCache, SameClipView
 from .core.alerts import (
     IGNORED,
     INVALID,
@@ -46,8 +47,10 @@ from .core.alerts import (
     UNSUPPORTED,
     UPDATE_SAME,
     AlertTracker,
+    Alert,
     Settings,
 )
+from .core.clipauth import clip_path, clip_token, new_secret
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -68,8 +71,20 @@ class SameData:
     store: Store
     base_topic: str
     receiver_specific: bool
+    entry_id: str
+    clip_secret: str
     availability: str | None = None
     status: dict = field(default_factory=dict)
+    clip_cache: ClipCache = field(default_factory=ClipCache)
+
+    def store_payload(self) -> dict:
+        return {**self.tracker.to_dict(), "clip_secret": self.clip_secret}
+
+    def clip_proxy_url(self, alert: Alert) -> str | None:
+        """Relative Home Assistant link to the alert's audio, or None without a clip."""
+        if not alert.clip_url:
+            return None
+        return clip_path(self.entry_id, alert.key, clip_token(self.clip_secret, self.entry_id, alert.key))
 
 
 type SameConfigEntry = ConfigEntry[SameData]
@@ -104,12 +119,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             data: SameData = entry.runtime_data
             count = data.tracker.clear(now)
             if count:
-                await data.store.async_save(data.tracker.to_dict())
+                await data.store.async_save(data.store_payload())
                 async_dispatcher_send(hass, signal_update(entry.entry_id))
             cleared += count
         _LOGGER.info("Cleared %d active alert(s)", cleared)
         return {"cleared": cleared}
 
+    hass.http.register_view(SameClipView())
     hass.services.async_register(
         DOMAIN, SERVICE_CLEAR_ALERTS, clear_alerts, schema=CLEAR_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
@@ -126,10 +142,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: SameConfigEntry) -> bool
     base = f"{prefix}/{receiver}"
     tracker = AlertTracker(settings_from_options(dict(entry.options)))
     store: Store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
-    tracker.load(await store.async_load())
+    stored = await store.async_load() or {}
+    tracker.load(stored)
     tracker.prune(dt_util.utcnow())
-    data = SameData(tracker, store, base, receiver != ANY_RECEIVER)
+    secret = stored.get("clip_secret")
+    new_key = not (isinstance(secret, str) and len(secret) == 64)
+    if new_key:
+        secret = new_secret()
+    data = SameData(tracker, store, base, receiver != ANY_RECEIVER, entry.entry_id, secret)
     entry.runtime_data = data
+    if new_key:
+        await store.async_save(data.store_payload())
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
@@ -159,7 +182,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SameConfigEntry) -> bool
             _LOGGER.debug("Alert %s on %s: %s", result.kind, msg.topic, result.reason or "")
             return
         _LOGGER.info("Alert %s: %s (%s)", result.kind, result.alert.event, result.alert.header)
-        store.async_delay_save(tracker.to_dict, 1)
+        store.async_delay_save(data.store_payload, 1)
         async_dispatcher_send(hass, signal_alert(entry.entry_id), result)
         async_dispatcher_send(hass, signal_update(entry.entry_id))
 
@@ -187,7 +210,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SameConfigEntry) -> bool
     @callback
     def check_expiry(_now) -> None:
         if tracker.prune(dt_util.utcnow()):
-            store.async_delay_save(tracker.to_dict, 1)
+            store.async_delay_save(data.store_payload, 1)
         async_dispatcher_send(hass, signal_update(entry.entry_id))
 
     entry.async_on_unload(
@@ -202,7 +225,7 @@ async def _async_reload(hass: HomeAssistant, entry: SameConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SameConfigEntry) -> bool:
-    await entry.runtime_data.store.async_save(entry.runtime_data.tracker.to_dict())
+    await entry.runtime_data.store.async_save(entry.runtime_data.store_payload())
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 

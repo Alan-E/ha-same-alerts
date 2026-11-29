@@ -52,8 +52,12 @@ Receiver entities exist only when a specific receiver ID is set. Alerts in effec
 - Alerts the integration marks `critical` (Warnings by default) are critical alerts: iOS `interruption-level: critical` with a volume setting, Android alarm stream. Other alerts are time-sensitive (iOS) / high priority (Android).
 - Updates and extensions notify according to the integration's update setting. They replace the earlier notification for the same alert (same `tag`).
 - **Open when tapped**: a dashboard path or URL for new alerts and updates (empty = the app's default page).
-- When the clip is saved, the notification is replaced quietly with the audio: tapping it opens the clip; on iPhone a long-press plays it inside the notification (attached lazily, so nothing is downloaded until you open it). A **Listen** button is included too. The audio only works where the receiver is reachable.
+- When the clip is saved, the notification is replaced quietly with the audio: tapping it opens the clip; on iPhone a long-press plays it inside the notification (attached lazily, so nothing is downloaded until you open it). A **Listen** button is included too. With integration 0.2.0+ the audio is served through Home Assistant (see *Audio clips* below), so it plays wherever the app can reach Home Assistant.
 - Optional extra actions (lights, speakers) run after a notifying alert; the variable `alert` holds the event attributes.
+
+## Audio clips
+
+The receiver's `clip_url` usually only works on the home network. The integration serves each clip through Home Assistant at `clip_proxy_url` (`/api/same_alerts/clip/<entry>/<alert>.mp3?token=…`), fetched from the receiver on first play and cached in memory (8 clips). The token is an HMAC of the entry and alert with a per-entry secret kept in the entry's storage, so links keep working across restarts until the alert is forgotten (24 h after it expires). Only `audio/*` responses up to 10 MB are passed through; byte ranges are supported.
 
 ## Dashboard card
 
@@ -65,7 +69,7 @@ title: NOAA Weather Radio
 content: >-
   {%- set alerts = state_attr('sensor.same_alerts_active_alerts', 'alerts') or [] -%}
   {%- for a in alerts %}
-  <ha-alert alert-type="{{ {'Warning':'error','Emergency':'error','Watch':'warning'}.get(a.significance,'info') }}" title="{{ a.headline }}">{{ (a.location_names | default(a.locations)) | join(', ') }} · issued {{ as_timestamp(a.issued) | timestamp_custom('%-I:%M %p') }}{% if a.clip_url %} · <a href="{{ a.clip_url }}" target="_blank">▶ Listen</a>{% endif %}</ha-alert>
+  <ha-alert alert-type="{{ {'Warning':'error','Emergency':'error','Watch':'warning'}.get(a.significance,'info') }}" title="{{ a.headline }}">{{ (a.location_names | default(a.locations)) | join(', ') }} · issued {{ as_timestamp(a.issued) | timestamp_custom('%-I:%M %p') }}{% set audio = a.clip_proxy_url or a.clip_url %}{% if audio %} · <a href="{{ audio }}" target="_blank">▶ Listen</a>{% endif %}</ha-alert>
   {% endfor %}
 visibility:
   - condition: numeric_state

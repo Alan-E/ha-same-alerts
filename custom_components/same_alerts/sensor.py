@@ -41,7 +41,7 @@ class ActiveAlertsSensor(SameEntity, SensorEntity):
         highest = effective_significance(active[0].significance) if active else None
         self._attr_extra_state_attributes = {
             "highest_significance": SIGNIFICANCE_NAMES.get(highest) if highest is not None else None,
-            "alerts": [alert_summary(a) for a in active],
+            "alerts": [alert_summary(a, self._data.clip_proxy_url(a)) for a in active],
         }
         if self.hass:
             self.async_write_ha_state()

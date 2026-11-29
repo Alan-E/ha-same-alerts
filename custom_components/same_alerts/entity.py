@@ -43,7 +43,7 @@ def headline(alert: Alert, is_update: bool = False) -> str:
     return f"{alert.event} until {until}"
 
 
-def alert_summary(alert: Alert) -> dict:
+def alert_summary(alert: Alert, clip_proxy_url: str | None = None) -> dict:
     """Compact form for sensor attributes."""
     return {
         "event": alert.event,
@@ -55,5 +55,6 @@ def alert_summary(alert: Alert) -> dict:
         "locations": alert.active_locations,
         "location_names": location_names(alert.active_locations),
         "clip_url": alert.clip_url,
+        "clip_proxy_url": clip_proxy_url,
         "header": alert.header,
     }
