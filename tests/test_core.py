@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components"
 
 from core import alerts as A  # noqa: E402
 from core.codes import lookup_event  # noqa: E402
-from core.same import HeaderError, location_matches, parse_header  # noqa: E402
+from core.same import HeaderError, location_matches, location_name, parse_header  # noqa: E402
 
 UTC = dt.timezone.utc
 NOW = dt.datetime(2026, 11, 29, 16, 30, tzinfo=UTC)  # day 333
@@ -83,6 +83,31 @@ def test_bad_headers(bad):
 def test_location_matches(a, b, ok):
     assert location_matches(a, b) is ok
     assert location_matches(b, a) is ok
+
+
+@pytest.mark.parametrize("code,name", [
+    ("012015", "Charlotte County, FL"),
+    ("012115", "Sarasota County, FL"),
+    ("112015", "Northwest Charlotte County, FL"),
+    ("512015", "Central Charlotte County, FL"),
+    ("012000", "All of Florida"),
+    ("000000", "United States"),
+    ("035013", "Doña Ana County, NM"),
+    ("072011", "Añasco Municipio, PR"),
+    ("012999", "012999"),   # unknown county
+    ("075530", "075530"),   # marine zone, not a county
+    ("212000", "212000"),   # part of a whole state is not meaningful
+    ("bad", "bad"),
+])
+def test_location_name(code, name):
+    assert location_name(code) == name
+
+
+def test_alert_attributes_carry_names():
+    t = tracker(locations=["012015", "012115"])
+    a = t.process(msg(hdr(locs=("012015", "012115", "012027"))), NOW).alert.as_dict()
+    assert a["location_names"] == ["Charlotte County, FL", "Sarasota County, FL", "DeSoto County, FL"]
+    assert a["active_location_names"] == ["Charlotte County, FL", "Sarasota County, FL"]
 
 
 # ---- tracker ----------------------------------------------------------------

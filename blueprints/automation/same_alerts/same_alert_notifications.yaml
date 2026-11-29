@@ -122,7 +122,7 @@ actions:
       clip_url: "{{ alert.clip_url | default(none) }}"
       issued_local: >
         {{ as_timestamp(alert.issued) | timestamp_custom('%-I:%M %p') if alert.issued else '' }}
-      areas: "{{ (alert.active_locations | default([])) | join(', ') }}"
+      areas: "{{ (alert.active_location_names | default(alert.active_locations | default([]))) | join(', ') }}"
       title: "{{ alert.headline | default(alert.event) }}"
       message: >
         {{ alert.event }} for {{ areas }}. Issued {{ issued_local }}{{ ' by ' ~ alert.originator if alert.originator else '' }}.

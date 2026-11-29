@@ -18,7 +18,7 @@ from .codes import (
     effective_significance,
 )
 
-from .same import HeaderError, locations_overlap, matching_locations, parse_header
+from .same import HeaderError, location_names, locations_overlap, matching_locations, parse_header
 
 SUPPORTED_SCHEMA_VERSIONS = (1,)
 
@@ -101,6 +101,8 @@ class Alert:
         d["significance_name"] = SIGNIFICANCE_NAMES.get(self.significance, "Unknown")
         d["significance_level"] = SIGNIFICANCE_LEVELS.get(self.significance, 5)
         d["active_locations"] = self.active_locations
+        d["location_names"] = location_names(self.locations)
+        d["active_location_names"] = location_names(self.active_locations)
         return d
 
 

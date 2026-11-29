@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 
 from .codes import ORIGINATORS, lookup_event
+from .fips_data import COUNTIES, STATES
 
 # ZCZC-ORG-EEE-PSSCCC(-PSSCCC...)+TTTT-JJJHHMM-LLLLLLLL-
 HEADER_RE = re.compile(
@@ -83,6 +84,36 @@ def parse_header(header: str, reference: dt.datetime | None = None) -> ParsedHea
         expires=issued + duration,
         station=m["station"],
     )
+
+
+# P digit of PSSCCC: part of the county (0 = whole county)
+COUNTY_PARTS = {
+    "1": "Northwest", "2": "North", "3": "Northeast", "4": "West", "5": "Central",
+    "6": "East", "7": "Southwest", "8": "South", "9": "Southeast",
+}
+
+
+def location_name(code: str) -> str:
+    """PSSCCC → readable place, e.g. 'Charlotte County, FL'. Unknown codes are returned as-is."""
+    if not isinstance(code, str) or not LOCATION_RE.match(code):
+        return str(code)
+    if code == "000000":
+        return "United States"
+    part, state, county = code[0], code[1:3], code[3:]
+    st = STATES.get(state)
+    if not st:
+        return code
+    if county == "000":
+        return f"All of {st[1]}" if part == "0" else code
+    name = COUNTIES.get(state + county)
+    if not name:
+        return code
+    prefix = COUNTY_PARTS.get(part, "")
+    return f"{prefix + ' ' if prefix else ''}{name}, {st[0]}"
+
+
+def location_names(codes) -> list[str]:
+    return [location_name(c) for c in codes]
 
 
 def location_matches(a: str, b: str) -> bool:

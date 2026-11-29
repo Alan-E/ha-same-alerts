@@ -10,6 +10,7 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_RECEIVER_ID, CONF_TOPIC_PREFIX, DOMAIN
 from .core.alerts import Alert
 from .core.codes import SIGNIFICANCE_NAMES
+from .core.same import location_names
 
 
 class SameEntity(Entity):
@@ -52,6 +53,7 @@ def alert_summary(alert: Alert) -> dict:
         "issued": alert.issued,
         "expires": alert.expires,
         "locations": alert.active_locations,
+        "location_names": location_names(alert.active_locations),
         "clip_url": alert.clip_url,
         "header": alert.header,
     }

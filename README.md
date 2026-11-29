@@ -65,7 +65,7 @@ title: NOAA Weather Radio
 content: >-
   {%- set alerts = state_attr('sensor.same_alerts_active_alerts', 'alerts') or [] -%}
   {%- for a in alerts %}
-  <ha-alert alert-type="{{ {'Warning':'error','Emergency':'error','Watch':'warning'}.get(a.significance,'info') }}" title="{{ a.headline }}">{{ a.locations | join(', ') }} · issued {{ as_timestamp(a.issued) | timestamp_custom('%-I:%M %p') }}{% if a.clip_url %} · <a href="{{ a.clip_url }}" target="_blank">▶ Listen</a>{% endif %}</ha-alert>
+  <ha-alert alert-type="{{ {'Warning':'error','Emergency':'error','Watch':'warning'}.get(a.significance,'info') }}" title="{{ a.headline }}">{{ (a.location_names | default(a.locations)) | join(', ') }} · issued {{ as_timestamp(a.issued) | timestamp_custom('%-I:%M %p') }}{% if a.clip_url %} · <a href="{{ a.clip_url }}" target="_blank">▶ Listen</a>{% endif %}</ha-alert>
   {% endfor %}
 visibility:
   - condition: numeric_state
