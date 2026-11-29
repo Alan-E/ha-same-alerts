@@ -1,0 +1,185 @@
+blueprint:
+  name: SAME weather radio alert notifications
+  description: >
+    Sends phone notifications for alerts from the SAME Weather Radio Alerts
+    integration. Alerts marked critical by the integration (Warnings by
+    default) go out as critical alerts that sound even on silent / Do Not
+    Disturb (iOS critical alert, Android alarm stream); other alerts are
+    normal, time-sensitive notifications. Updates and extensions follow the
+    integration's update setting. When the alert audio clip is ready, the
+    notification is replaced quietly with a "Listen" button.
+  domain: automation
+  author: Alan-E
+  source_url: https://github.com/Alan-E/ha-same-alerts/blob/main/blueprints/automation/same_alerts/same_alert_notifications.yaml
+  homeassistant:
+    min_version: "2026.7.0"
+  input:
+    source:
+      name: Alerts
+      icon: mdi:weather-lightning-rainy
+      input:
+        alert_entity:
+          name: Alert event entity
+          description: The "Alert" event entity of your SAME Alerts entry.
+          selector:
+            entity:
+              domain: event
+              integration: same_alerts
+        phones:
+          name: Phones
+          description: Mobile app notify entities (Companion app) to notify.
+          selector:
+            entity:
+              domain: notify
+              integration: mobile_app
+              multiple: true
+    settings:
+      name: Settings
+      icon: mdi:cog
+      collapsed: true
+      input:
+        critical_volume:
+          name: Critical alert volume (iOS)
+          description: Volume for critical alerts on iPhone/iPad, 0–1.
+          default: 1.0
+          selector:
+            number:
+              min: 0.1
+              max: 1.0
+              step: 0.1
+              mode: slider
+        android_alarm_stream:
+          name: Use the alarm stream for critical alerts (Android)
+          description: Plays critical alerts on Android's alarm channel so they sound in silent mode.
+          default: true
+          selector:
+            boolean: {}
+        clip_followup:
+          name: Add a "Listen" button when the audio clip is ready
+          description: >
+            Replaces the notification quietly once the receiver has saved the
+            alert's audio. The clip link only works where the receiver is
+            reachable (usually your home network).
+          default: true
+          selector:
+            boolean: {}
+        extra_actions:
+          name: Extra actions
+          description: >
+            Optional actions to run after notifying, for new alerts and updates
+            that notify (e.g. flash lights, announce on speakers). The variable
+            `alert` holds the event's attributes.
+          default: []
+          selector:
+            action: {}
+
+mode: queued
+max: 10
+max_exceeded: warning
+
+variables:
+  alert_entity: !input alert_entity
+  phones: !input phones
+  critical_volume: !input critical_volume
+  android_alarm_stream: !input android_alarm_stream
+  clip_followup: !input clip_followup
+  # Prefer the state carried by the trigger; fall back to the entity's current state.
+  alert: >-
+    {{ dict(trigger.to_state.attributes) if (trigger.to_state is defined and trigger.to_state)
+       else (dict(states[alert_entity].attributes) if states[alert_entity] else {}) }}
+
+triggers:
+  - trigger: event.received
+    target:
+      entity_id: !input alert_entity
+    options:
+      event_type:
+        - new
+        - update
+        - clip
+
+conditions:
+  - condition: template
+    value_template: "{{ alert.event_type | default(none) in ['new', 'update', 'clip'] }}"
+
+actions:
+  - variables:
+      kind: "{{ alert.event_type }}"
+      level: "{{ alert.notify | default('normal') }}"
+      tag: "same-{{ alert.key }}"
+      clip_url: "{{ alert.clip_url | default(none) }}"
+      issued_local: >
+        {{ as_timestamp(alert.issued) | timestamp_custom('%-I:%M %p') if alert.issued else '' }}
+      areas: "{{ (alert.active_locations | default([])) | join(', ') }}"
+      title: "{{ alert.headline | default(alert.event) }}"
+      message: >
+        {{ alert.event }} for {{ areas }}. Issued {{ issued_local }}{{ ' by ' ~ alert.originator if alert.originator else '' }}.
+        {%- if kind == 'update' and alert.updated_headline is defined %} Replaces: {{ alert.updated_headline }}.{% endif %}
+      listen_actions: >
+        {{ [{'action': 'URI', 'title': 'Listen', 'uri': clip_url}] if clip_url else [] }}
+  - choose:
+      # New alert or update that should notify
+      - conditions:
+          - condition: template
+            value_template: "{{ kind in ['new', 'update'] and level in ['critical', 'normal'] }}"
+        sequence:
+          - repeat:
+              for_each: "{{ phones }}"
+              sequence:
+                - variables:
+                    dev: "{{ device_id(repeat.item) }}"
+                    is_apple: "{{ device_attr(dev, 'manufacturer') == 'Apple' }}"
+                    notify_action: "notify.mobile_app_{{ device_attr(dev, 'name') | slugify }}"
+                    push_data: >-
+                      {%- if is_apple -%}
+                        {%- if level == 'critical' -%}
+                          {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
+                              'push': {'interruption-level': 'critical',
+                                       'sound': {'name': 'default', 'critical': 1, 'volume': critical_volume | float}}} }}
+                        {%- else -%}
+                          {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
+                              'push': {'interruption-level': 'time-sensitive'}} }}
+                        {%- endif -%}
+                      {%- else -%}
+                        {%- set base = {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
+                                       'ttl': 0, 'priority': 'high'} -%}
+                        {%- if level == 'critical' and android_alarm_stream -%}
+                          {{ dict(base, channel='alarm_stream') }}
+                        {%- else -%}
+                          {{ dict(base, channel='SAME alerts') }}
+                        {%- endif -%}
+                      {%- endif -%}
+                - action: "{{ notify_action }}"
+                  continue_on_error: true
+                  data:
+                    title: "{{ title }}"
+                    message: "{{ message }}"
+                    data: "{{ push_data }}"
+          - choose: []
+            default: !input extra_actions
+      # Audio clip ready: replace the notification quietly with a Listen button
+      - conditions:
+          - condition: template
+            value_template: "{{ kind == 'clip' and clip_followup and clip_url is string and clip_url | length > 0 }}"
+        sequence:
+          - repeat:
+              for_each: "{{ phones }}"
+              sequence:
+                - variables:
+                    dev: "{{ device_id(repeat.item) }}"
+                    is_apple: "{{ device_attr(dev, 'manufacturer') == 'Apple' }}"
+                    notify_action: "notify.mobile_app_{{ device_attr(dev, 'name') | slugify }}"
+                    push_data: >-
+                      {%- if is_apple -%}
+                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
+                            'push': {'interruption-level': 'passive'}} }}
+                      {%- else -%}
+                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
+                            'channel': 'SAME alert audio', 'importance': 'low'} }}
+                      {%- endif -%}
+                - action: "{{ notify_action }}"
+                  continue_on_error: true
+                  data:
+                    title: "{{ title }}"
+                    message: "{{ message }} Audio ready."
+                    data: "{{ push_data }}"

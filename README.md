@@ -44,6 +44,16 @@ Receiver entities exist only when a specific receiver ID is set. Alerts in effec
 |---|---|
 | `same_alerts.clear_alerts` | Ends every active alert now (after a test or a false alarm). Optional `config_entry_id` limits it to one entry. Returns `{"cleared": n}`. The same broadcast heard again stays silent; a new or extended alert notifies as usual |
 
+## Phone notifications (blueprint)
+
+`blueprints/automation/same_alerts/same_alert_notifications.yaml` (HA 2026.7+). Import it from its GitHub URL, or copy it to `<config>/blueprints/automation/same_alerts/`, then create an automation from it.
+
+- Pick the Alert event entity and one or more Companion app phones (`notify` entities of the Mobile App integration).
+- Alerts the integration marks `critical` (Warnings by default) are critical alerts: iOS `interruption-level: critical` with a volume setting, Android alarm stream. Other alerts are time-sensitive (iOS) / high priority (Android).
+- Updates and extensions notify according to the integration's update setting. They replace the earlier notification for the same alert (same `tag`).
+- When the clip is saved, the notification is replaced quietly with a **Listen** button. The link only works where the receiver is reachable.
+- Optional extra actions (lights, speakers) run after a notifying alert; the variable `alert` holds the event attributes.
+
 ## Testing without a radio
 
 `tools/publish_test_alert.py` publishes a valid test alert to your broker:
