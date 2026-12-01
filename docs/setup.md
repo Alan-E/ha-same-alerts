@@ -70,10 +70,13 @@ The Marketplace is built into Home Assistant (it replaced HACS in 2026.11). It i
 
 3. Click **Submit**. The integration creates an entry named **SAME Alerts**.
 
-**About county codes.** Alerts name places by 6-digit SAME codes: `0`, then the 2-digit state FIPS code, then the 3-digit county FIPS code (Charlotte County, Florida is `012015`). You don't have to know these, the list does it for you. Two cases where you type a code instead (type it and press Enter):
+**About county codes.** Alerts name places by 6-digit SAME codes: `0`, then the 2-digit state FIPS code, then the 3-digit county FIPS code (Charlotte County, Florida is `012015`). You don't have to know these, the list does it for you.
+
+**Marine zones** (for boaters and anyone on the water) are in the same list, after the states: search for the water's name, e.g. `Charlotte Harbor`. Marine alerts such as the Special Marine Warning are issued for these zones, not for counties, so add the zones you care about if you want them. Each marine area (e.g. Gulf of America, Lake Michigan) also has an **All … marine zones** entry. Marine warnings count as Warnings, so with the default settings they go out as critical alerts.
+
+One case where you type a code instead (type it and press Enter):
 
 - **Part of a county.** Some large counties are split into parts; the first digit is 1–9 instead of 0 (1 = northwest, 2 = north, 3 = northeast, 4 = west, 5 = central, 6 = east, 7 = southwest, 8 = south, 9 = southeast). You don't need these: the whole-county entry (first digit 0) already matches alerts for any part of that county.
-- **Marine areas and other zones** not in the county list. Your local NWS office or the NOAA Weather Radio station listing on weather.gov lists the SAME codes each transmitter uses.
 
 Alerts for the whole United States (`000000`) always match.
 
@@ -254,4 +257,4 @@ The blueprint settings (phones, volume, tap target) are in the automation: **Set
 | Audio won't play; log says `Clip request … rejected` | The link is for an alert Home Assistant no longer knows (alerts are forgotten 24 hours after they expire), or the link was changed. Old notifications' audio stops working after that. |
 | Audio plays at home but not away | Remote access to Home Assistant (section 8). |
 | Repair notice "SAME receiver sends an unsupported message format" | The receiver is newer than the integration. Update the integration. |
-| County list is empty or slow | The list has about 3,300 entries and takes a moment to load on slow devices. Typing a few letters filters it. |
+| County list is empty or slow | The list has about 4,000 entries (counties and marine zones) and takes a moment to load on slow devices. Typing a few letters filters it. |

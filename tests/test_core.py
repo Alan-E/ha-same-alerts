@@ -95,7 +95,12 @@ def test_location_matches(a, b, ok):
     ("035013", "Doña Ana County, NM"),
     ("072011", "Añasco Municipio, PR"),
     ("012999", "012999"),   # unknown county
-    ("075530", "075530"),   # marine zone, not a county
+    ("075530", "075530"),   # not in the NWS marine list
+    ("077836", "Charlotte Harbor and Pine Island Sound"),
+    ("077856", "Coastal waters from Bonita Beach to Englewood FL out 20 NM"),
+    ("077000", "All Gulf of America marine zones"),
+    ("058011", "Glacier Bay"),
+    ("177836", "177836"),   # marine zones have no parts
     ("212000", "212000"),   # part of a whole state is not meaningful
     ("bad", "bad"),
 ])
@@ -290,10 +295,14 @@ def test_location_label():
 def test_location_options_cover_states_and_counties():
     opts = location_options()
     codes = [c for c, _ in opts]
-    assert len(codes) == len(set(codes)) == 57 + 3235
+    assert len(codes) == len(set(codes)) == 57 + 3235 + 15 + 755
     fl = codes.index("012000")
     assert codes[fl + 1:fl + 3] == ["012001", "012003"]          # Alachua, Baker follow "All of Florida"
     assert ("012115", "Sarasota County, FL (012115)") in opts
+    gulf = codes.index("077000")
+    assert opts[gulf] == ("077000", "All Gulf of America marine zones (077000)")
+    assert ("077836", "Charlotte Harbor and Pine Island Sound (077836)") in opts
+    assert codes.index("077000") > codes.index("056000")             # marine areas after the states
 
 
 def test_location_options_keep_saved_custom_codes_first():

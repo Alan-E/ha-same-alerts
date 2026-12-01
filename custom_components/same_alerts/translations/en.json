@@ -16,7 +16,7 @@
         "data_description": {
           "topic_prefix": "First part of the receiver's topics, usually \"same\".",
           "receiver_id": "The receiver's ID from its topics (same/RECEIVER_ID/alert). Use + for every receiver on this prefix (no receiver health entities then).",
-          "locations": "Search by county or state name, e.g. Charlotte. You can also type a 6-digit SAME code (PSSCCC) and press Enter: 0 + state FIPS + county FIPS, e.g. 012015; a first digit 1–9 is part of a county (1 = northwest … 9 = southeast); SS000 (e.g. 012000) is a whole state.",
+          "locations": "Search by county, state or marine zone name, e.g. Charlotte. You can also type a 6-digit SAME code (PSSCCC) and press Enter: 0 + state FIPS + county FIPS, e.g. 012015; a first digit 1–9 is part of a county (1 = northwest … 9 = southeast); SS000 (e.g. 012000) is a whole state.",
           "events": "Tests (Required Weekly/Monthly Test, Practice/Demo) are off by default.",
           "allow_unknown_events": "New or unlisted event codes are let through and treated by their significance letter; unknown significance counts as a Warning.",
           "critical_significance": "Alerts of these significance levels are marked critical for notifications. Others are normal.",
@@ -48,7 +48,7 @@
           "update_mode": "Notifications for updates and extensions"
         },
         "data_description": {
-          "locations": "Search by county or state name, or type a 6-digit SAME code and press Enter (part of a county: first digit 1–9; whole state: SS000).",
+          "locations": "Search by county, state or marine zone name, or type a 6-digit SAME code and press Enter (part of a county: first digit 1–9; whole state: SS000).",
           "events": "Tests are off by default.",
           "allow_unknown_events": "Unknown significance counts as a Warning.",
           "critical_significance": "Alerts of these significance levels are marked critical.",

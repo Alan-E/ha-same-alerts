@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from .codes import ORIGINATORS, lookup_event
 from .fips_data import COUNTIES, STATES
+from .marine_data import MARINE_AREAS, MARINE_ZONES
 
 # ZCZC-ORG-EEE-PSSCCC(-PSSCCC...)+TTTT-JJJHHMM-LLLLLLLL-
 HEADER_RE = re.compile(
@@ -94,12 +95,19 @@ COUNTY_PARTS = {
 
 
 def location_name(code: str) -> str:
-    """PSSCCC → readable place, e.g. 'Charlotte County, FL'. Unknown codes are returned as-is."""
+    """PSSCCC → readable place, e.g. 'Charlotte County, FL' or, for a marine zone,
+    'Charlotte Harbor and Pine Island Sound'. Unknown codes are returned as-is."""
     if not isinstance(code, str) or not LOCATION_RE.match(code):
         return str(code)
     if code == "000000":
         return "United States"
     part, state, county = code[0], code[1:3], code[3:]
+    if state in MARINE_AREAS:  # marine areas use their own 'state' numbers (57-98)
+        if part != "0":
+            return code
+        if county == "000":
+            return f"All {MARINE_AREAS[state][1]} marine zones"
+        return MARINE_ZONES.get(state + county, code)
     st = STATES.get(state)
     if not st:
         return code
@@ -126,10 +134,11 @@ _BASE_OPTIONS: list[tuple[str, str]] | None = None
 
 
 def location_options(selected=()) -> list[tuple[str, str]]:
-    """(code, label) for every state and county, by state then county name.
+    """(code, label) for every state and county (by state, then county name), then every
+    marine area and zone (by area, then zone name).
 
-    Codes in `selected` that are not in the table (county parts, marine zones)
-    are added first, so saved settings still show with their names.
+    Codes in `selected` that are not in the table (county parts, codes not in the NWS lists)
+    are added first, so saved settings still show.
     """
     global _BASE_OPTIONS
     if _BASE_OPTIONS is None:
@@ -141,6 +150,13 @@ def location_options(selected=()) -> list[tuple[str, str]]:
             whole = f"0{state}000"
             opts.append((whole, location_label(whole)))
             opts += [(code, location_label(code)) for _name, code in sorted(by_state.get(state, []))]
+        by_area: dict[str, list[tuple[str, str]]] = {}
+        for num, name in MARINE_ZONES.items():
+            by_area.setdefault(num[:2], []).append((name, "0" + num))
+        for area in sorted(MARINE_AREAS, key=lambda a: MARINE_AREAS[a][1]):
+            whole = f"0{area}000"
+            opts.append((whole, location_label(whole)))
+            opts += [(code, location_label(code)) for _name, code in sorted(by_area.get(area, []))]
         _BASE_OPTIONS = opts
     known = {code for code, _ in _BASE_OPTIONS}
     extra = [(c, location_label(c)) for c in dict.fromkeys(selected) if c not in known]

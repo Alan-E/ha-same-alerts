@@ -8,7 +8,7 @@ It works with any receiver that publishes the [SAME alert MQTT format](docs/mqtt
 
 ## Status
 
-Version 0.2.3: alert tracking and filters, county names, phone notification blueprint, audio clips through Home Assistant, dashboard card. Running at home on a live receiver; no real off-air alert received yet beyond tests.
+Version 0.2.5: alert tracking and filters, county and marine zone names, phone notification blueprint, audio clips through Home Assistant, dashboard card. Running at home on a live receiver; first real off-air alerts decoded (December 2026).
 
 ## Install
 
@@ -21,7 +21,7 @@ Then (the MQTT integration must be set up and connected to the broker your recei
 ## Setup
 
 - **Topic prefix / Receiver ID**: the receiver publishes on `<prefix>/<receiver ID>/alert` (reference receiver: `same/same/alert`). Receiver ID `+` listens to every receiver on the prefix.
-- **Location codes**: 6-digit SAME codes `PSSCCC` (`0` + state FIPS + county FIPS), e.g. `012015`. `SS000` covers a whole state. Alerts for `000000` (whole US) always match.
+- **Location codes**: 6-digit SAME codes `PSSCCC` (`0` + state FIPS + county FIPS), e.g. `012015`. `SS000` covers a whole state. Marine zones use the NWS marine area numbers (`0` + area + zone, e.g. GMZ836 = `077836`); they're in the list by name. Alerts for `000000` (whole US) always match.
 - **Alert types**: every known SAME event code, grouped by significance. Tests (RWT, RMT, DMO, NPT, NAT, NST) are off by default. DMO is a Practice/Demo *Warning*, so it is filtered by code, not by significance.
 - **Accept alert types not in the list** (default on): unknown codes are judged by their significance letter; unknown significance counts as a Warning.
 - **Critical notifications for** (default Warnings): which significance levels the event entity marks `notify: critical`. Others are `normal`.
@@ -94,4 +94,4 @@ Not a certified weather radio receiver. Keep at least one other way to receive a
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Event code tables follow the sameplace crate of [sameold](https://github.com/cbs228/sameold) (MIT/Apache-2.0); county names are from the US Census Bureau (public domain).
+MIT, see [LICENSE](LICENSE). Event code tables follow the sameplace crate of [sameold](https://github.com/cbs228/sameold) (MIT/Apache-2.0); county names are from the US Census Bureau and marine zone names from the National Weather Service (both public domain).
