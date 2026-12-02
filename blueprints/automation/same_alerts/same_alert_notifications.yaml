@@ -58,9 +58,8 @@ blueprint:
           name: Open when tapped
           description: >
             Dashboard path (for example /lovelace/home) or full URL to open
-            when an alert notification is tapped. Leave empty to open the
-            app's default page. Once the audio is ready, tapping opens the
-            audio instead.
+            when an alert notification is tapped, including after the audio
+            is added. Leave empty to open the app's default page.
           default: ""
           selector:
             text: {}
@@ -68,8 +67,8 @@ blueprint:
           name: Add the audio when the clip is ready
           description: >
             Replaces the notification quietly once the receiver has saved the
-            alert's audio: tap it to play, or (iPhone) long-press it to play it
-            in the notification. With integration 0.2.0+ the audio comes
+            alert's audio. On iPhone, press and hold the notification to play
+            it there; there is also a Listen button. With integration 0.2.0+ the audio comes
             through Home Assistant, so it plays wherever the app can reach
             Home Assistant; older versions link to the receiver directly.
           default: true
@@ -172,7 +171,8 @@ actions:
                     data: "{{ push_data }}"
           - choose: []
             default: !input extra_actions
-      # Audio clip ready: replace the notification quietly; tap or long-press plays it
+      # Audio clip ready: replace the notification quietly; press and hold plays it (iOS).
+      # A tap opens tap_url: the app doesn't play an audio link opened by a tap.
       - conditions:
           - condition: template
             value_template: "{{ kind == 'clip' and clip_followup and audio_url is string and audio_url | length > 0 }}"
@@ -186,12 +186,14 @@ actions:
                     notify_action: "notify.mobile_app_{{ device_attr(dev, 'name') | slugify }}"
                     push_data: >-
                       {%- if is_apple -%}
-                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions, 'url': audio_url,
-                            'attachment': {'url': audio_url, 'content-type': 'mp3', 'lazy': true},
-                            'push': {'interruption-level': 'passive'}} }}
+                        {%- set d = {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
+                                     'attachment': {'url': audio_url, 'content-type': 'mp3', 'lazy': true},
+                                     'push': {'interruption-level': 'passive'}} -%}
+                        {{ dict(d, url=tap_url) if tap_url else d }}
                       {%- else -%}
-                        {{ {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions, 'clickAction': audio_url,
-                            'channel': 'SAME alert audio', 'importance': 'low'} }}
+                        {%- set d = {'tag': tag, 'group': 'same-alerts', 'actions': listen_actions,
+                                     'channel': 'SAME alert audio', 'importance': 'low'} -%}
+                        {{ dict(d, clickAction=tap_url) if tap_url else d }}
                       {%- endif -%}
                 - action: "{{ notify_action }}"
                   continue_on_error: true

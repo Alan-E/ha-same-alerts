@@ -55,8 +55,8 @@ Receiver entities exist only when a specific receiver ID is set. Alerts in effec
 - Pick the Alert event entity and one or more Companion app phones (`notify` entities of the Mobile App integration).
 - Alerts the integration marks `critical` (Warnings by default) are critical alerts: iOS `interruption-level: critical` with a volume setting, Android alarm stream. Other alerts are time-sensitive (iOS) / high priority (Android).
 - Updates and extensions notify according to the integration's update setting. They replace the earlier notification for the same alert (same `tag`).
-- **Open when tapped**: a dashboard path or URL for new alerts and updates (empty = the app's default page).
-- When the clip is saved, the notification is replaced quietly with the audio: tapping it opens the clip; on iPhone a long-press plays it inside the notification (attached lazily, so nothing is downloaded until you open it). A **Listen** button is included too. With integration 0.2.0+ the audio is served through Home Assistant (see *Audio clips* below), so it plays wherever the app can reach Home Assistant.
+- **Open when tapped**: a dashboard path or URL to open when any alert notification is tapped (empty = the app's default page).
+- When the clip is saved, the notification is replaced quietly with the audio: on iPhone, press and hold it to play the audio inside the notification (attached lazily, so nothing is downloaded until you open it). A **Listen** button is included too. With integration 0.2.0+ the audio is served through Home Assistant (see *Audio clips* below), so it plays wherever the app can reach Home Assistant.
 - Optional extra actions (lights, speakers) run after a notifying alert; the variable `alert` holds the event attributes.
 
 ## Audio clips
