@@ -94,6 +94,14 @@
         }
       }
     },
+    "select": {
+      "gain": {
+        "name": "Receiver gain",
+        "state": {
+          "auto": "Auto"
+        }
+      }
+    },
     "sensor": {
       "active_alerts": {
         "name": "Active alerts"

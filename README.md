@@ -39,6 +39,7 @@ Everything except the topic can be changed later under **Configure**.
 | `binary_sensor.<name>_receiver` | Receiver online/offline (from the availability topic) |
 | `sensor.<name>_receiver_audio_level` | Receiver audio level (dBFS) and clipping, from the status topic |
 | `sensor.<name>_last_header_received` | When the receiver last decoded a header |
+| `select.<name>_receiver_gain` | The receiver's tuner gain (`auto` or dB). Changing it restarts the receiver's radio. Unavailable if the receiver doesn't take gain commands (same-receiver 0.4.0 and later do) |
 
 Receiver entities exist only when a specific receiver ID is set. Alerts in effect survive a Home Assistant restart.
 

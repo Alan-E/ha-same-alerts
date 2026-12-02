@@ -92,6 +92,7 @@ Go to **Settings → Devices & services → SAME Weather Radio Alerts → SAME A
 | `binary_sensor.same_alerts_receiver` | **Connected** while the receiver is online. |
 | `sensor.same_alerts_receiver_audio_level` | The receiver's audio level in dBFS, updated every minute. Attributes include clipping, pipeline restarts and watchdog stalls, and when audio last arrived. |
 | `sensor.same_alerts_last_header_received` | When the receiver last decoded an alert, **including** ones you filtered out (like the weekly test). A good way to see the receiver is hearing the station. |
+| `select.same_alerts_receiver_gain` | The receiver's tuner gain: **Auto** or a value in dB. Changing it restarts the receiver's radio for a couple of seconds (if an alert is coming in, it waits until the alert ends), and the receiver keeps the new value. Watch the audio level and its clipping attribute after a change. If alert recordings sound noisy, try a fixed value around 40. It's unavailable with receivers older than same-receiver 0.4.0, or if the commands can't reach the receiver (see the bridge note in [Troubleshooting](#11-troubleshooting)). |
 
 If **Receiver** shows **Disconnected** or the audio level is **Unknown**, the receiver's messages aren't arriving: see [Troubleshooting](#11-troubleshooting).
 
@@ -248,6 +249,7 @@ The blueprint settings (phones, volume, tap target) are in the automation: **Set
 | Symptom | What to check |
 |---|---|
 | `same/#` shows nothing under MQTT → Listen to a topic | The receiver isn't reaching your broker, or the broker isn't the one Home Assistant uses. Check the receiver's log for `MQTT connected`. If Home Assistant gets MQTT through a bridge from another broker, the bridge must include `same/#`. |
+| Changing **Receiver gain** does nothing (the receiver's log shows no `gain set to`) | The command isn't reaching the receiver. With a bridge, it must also carry `same/+/set/#` **out** to the receiver's broker, and the bridge's user there must be allowed to write it. |
 | Receiver entity shows Disconnected but `same/#` messages arrive | The Receiver ID in the entry doesn't match: the topics are `<prefix>/<receiver ID>/…`. Delete and re-add the entry with the right ID. |
 | Alert arrived (check `event.same_alerts_alert` history) but no notification | Open the automation's **Traces**. Check the phones in the automation, and that the phone's Companion app has notifications allowed. If the trace shows the notify step failed, check that **Developer tools → Actions** lists `notify.mobile_app_<device name>` for that phone: the blueprint builds the action name from the device name. |
 | No alert in Home Assistant, but the receiver log shows `published` | The alert didn't pass your filters. Check its location codes in the receiver log against your counties, and its type against your alert types. Tests are off by default. |

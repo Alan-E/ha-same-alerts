@@ -13,6 +13,7 @@ The receiver publishes **every** header it decodes. Filtering by county and even
 | `<prefix>/<receiver_id>/alert` | **yes** | no | 1 | Alert JSON (below) |
 | `<prefix>/<receiver_id>/availability` | no | yes | 1 | `online` or `offline` (plain text; use as MQTT last will) |
 | `<prefix>/<receiver_id>/status` | no | yes | 0 or 1 | Status JSON (below) |
+| `<prefix>/<receiver_id>/set/gain` | no | no | 1 | Command **to** the receiver: `auto` or a gain in dB (plain text). Published by the integration; see [Commands](#commands-optional) |
 
 Alert messages must **not** be retained: a retained alert would be re-delivered as new every time the integration reconnects.
 
@@ -101,6 +102,7 @@ Retained JSON describing receiver health. All fields optional except `schema_ver
 | `frequency_mhz` | number | |
 | `source` | string | e.g. `rtl_fm`, `soundcard`, `file` |
 | `gain` | string | Tuner gain or `auto` |
+| `gain_options` | list of strings or null | Gains the receiver accepts on `set/gain`, e.g. `["auto", "0.0", …, "49.6"]`. When present, `gain` is one of them. Leave it out if the receiver doesn't take gain commands |
 | `audio_level_dbfs` | number or null | Recent audio RMS level |
 | `audio_clipping_pct` | number or null | Share of recent samples at full scale |
 | `last_header` | string or null | Most recent decoded header |
@@ -111,6 +113,10 @@ Retained JSON describing receiver health. All fields optional except `schema_ver
 | `last_audio_at` | string or null | ISO 8601 UTC, last time audio reached the decoder (optional) |
 | `uptime_s` | int | |
 | `updated` | string | ISO 8601 UTC time of this status |
+
+## Commands (optional)
+
+A receiver that lists `gain_options` in its status accepts a new gain on `<prefix>/<receiver_id>/set/gain`: one of the `gain_options` values as plain text, QoS 1, not retained. The receiver applies it, keeps it across restarts, and publishes its status with the new `gain` to confirm. The integration shows this as the **Receiver gain** select.
 
 ## Integration behaviour
 
