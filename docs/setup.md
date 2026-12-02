@@ -123,7 +123,7 @@ The integration doesn't send notifications by itself; a blueprint does. A bluepr
 
 ### What you'll get
 
-- **A new alert**: a notification titled with the alert and when it ends, and the counties and issue time as the text, e.g. title *Tornado Warning until 4:30 PM*, text *Tornado Warning for Charlotte County, FL. Issued 3:42 PM by the National Weather Service.* Warnings (or whatever you picked under **Critical notifications for**) are critical: they sound even on silent. Others are time-sensitive (iOS) or high priority (Android).
+- **A new alert**: a notification titled with the alert and when it ends, and the counties and issue time as the text, e.g. title *Tornado Warning until 4:30 PM* (for an alert that ends on another day: *until 11:02 AM tomorrow*, or the weekday, *until Fri 8:00 PM*), text *Tornado Warning for Charlotte County, FL. Issued 3:42 PM by the National Weather Service.* Warnings (or whatever you picked under **Critical notifications for**) are critical: they sound even on silent. Others are time-sensitive (iOS) or high priority (Android).
 - **The audio**: a minute or two later, after the station finishes reading the alert, the same notification is replaced quietly with an "Audio ready" version. On iPhone, **press and hold** the notification to play the recording right there (give it a few seconds to load). Tapping it opens your **Open when tapped** dashboard, like the first notification; the dashboard card in section 6 also has a ▶ Listen link. Playing the audio from Android notifications hasn't been tested.
 - **An extension or update**: replaces the earlier notification for the same alert.
 - A repeat of the same broadcast (stations repeat alerts) doesn't notify again.
@@ -171,8 +171,14 @@ entities:
     name: Receiver
   - entity: sensor.same_alerts_active_alerts
     name: Active alerts
+  - type: attribute
+    entity: event.same_alerts_alert
+    attribute: event
+    name: Last alert
   - entity: sensor.same_alerts_receiver_audio_level
     name: Audio level
+  - entity: select.same_alerts_receiver_gain
+    name: Gain (dB)
   - type: attribute
     entity: sensor.same_alerts_receiver_audio_level
     attribute: pipeline_stalls
