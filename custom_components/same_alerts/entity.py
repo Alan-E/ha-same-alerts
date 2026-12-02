@@ -31,9 +31,16 @@ class SameEntity(Entity):
         )
 
 
-def local_time(iso: str) -> str:
+def local_time(iso: str, now: dt.datetime | None = None) -> str:
+    """'4:45 PM' today, '11:02 AM tomorrow', or 'Fri 8:00 PM' further out (local time)."""
     t = dt_util.as_local(dt.datetime.fromisoformat(iso))
-    return t.strftime("%I:%M %p").lstrip("0")
+    clock = t.strftime("%I:%M %p").lstrip("0")
+    days = (t.date() - dt_util.as_local(now or dt_util.utcnow()).date()).days
+    if days == 1:
+        return f"{clock} tomorrow"
+    if days > 1:
+        return f"{t.strftime('%a')} {clock}"
+    return clock
 
 
 def headline(alert: Alert, is_update: bool = False) -> str:
