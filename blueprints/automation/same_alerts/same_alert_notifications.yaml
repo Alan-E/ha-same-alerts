@@ -280,6 +280,8 @@ blueprint:
                   value: soundbank://soundlibrary/alarms/beeps_and_bloops/bell_02
                 - label: "Chimes"
                   value: soundbank://soundlibrary/alarms/chimes_and_bells/chimes_bells_01
+                - label: "Alarm"
+                  value: soundbank://soundlibrary/scifi/amzn_sfx_scifi_alarm_03
         echo_sound_warning:
           name: Sound before warnings
           description: >
@@ -296,6 +298,8 @@ blueprint:
                   value: soundbank://soundlibrary/alarms/beeps_and_bloops/bell_02
                 - label: "Chimes"
                   value: soundbank://soundlibrary/alarms/chimes_and_bells/chimes_bells_01
+                - label: "Alarm"
+                  value: soundbank://soundlibrary/scifi/amzn_sfx_scifi_alarm_03
         echo_recording:
           name: Play the station recording
           description: >

@@ -122,7 +122,7 @@ The integration doesn't send notifications by itself; a blueprint does. A bluepr
    - Under **Amazon Echo devices** (optional, needs the **Alexa Devices** integration):
      - **Echo devices**: the Echos that speak alerts out loud. Leave empty for none.
      - **Alert types to speak**: starts with every warning and emergency. Add watches you care about (for example **Tornado Watch**, **Hurricane Watch**); remove anything you don't want spoken.
-     - **Sound before non-warnings**: a sound the Echos play before a watch, statement or other non-warning alert (**Bell**, **Chimes**, or any `soundbank://` address from Amazon's [Alexa Skills Kit Sound Library](https://developer.amazon.com/en-US/docs/alexa/custom-skills/ask-soundlibrary.html)). Default: no sound.
+     - **Sound before non-warnings**: a sound the Echos play before a watch, statement or other non-warning alert (**Bell**, **Chimes**, **Alarm**, or any `soundbank://` address from Amazon's [Alexa Skills Kit Sound Library](https://developer.amazon.com/en-US/docs/alexa/custom-skills/ask-soundlibrary.html)). Default: no sound.
      - **Sound before warnings**: the same for warnings and emergencies, chosen separately. Default: no sound.
      - **Play the station recording**: off (default) = the Echos speak the headline and counties. On = they also play the station's recording when it's ready. See below.
      - **Public address of Home Assistant**: only for the recording. Your Remote UI address, from **Settings → Home Assistant Cloud → Remote access**, for example `https://abcd1234.ui.nabu.casa`.
