@@ -59,6 +59,7 @@ Receiver entities exist only when a specific receiver ID is set. Alerts in effec
 - **Open when tapped**: a dashboard path or URL to open when any alert notification is tapped (empty = the app's default page).
 - When the clip is saved, the notification is replaced quietly with the audio: on iPhone, press and hold it to play the audio inside the notification (attached lazily, so nothing is downloaded until you open it). A **Listen** button is included too. With integration 0.2.0+ the audio is served through Home Assistant (see *Audio clips* below), so it plays wherever the app can reach Home Assistant.
 - Optional extra actions (lights, speakers) run after a notifying alert; the variable `alert` holds the event attributes.
+- **Amazon Echo devices** (optional, Alexa Devices integration): chosen Echos speak the headline and counties for the alert types you pick (all warnings and emergencies by default). With **Play the station recording** on, they also play the station's recording when it's ready. Amazon downloads it over the internet (the Echo's audio tag needs a public HTTPS address), so the automation turns Home Assistant Cloud's Remote UI on while it plays if it was off, then off again. Needs a Home Assistant Cloud subscription, your Remote UI address, and same-receiver 0.4.1+ (24 kHz recordings). Recordings over 4 minutes aren't played.
 
 ## Audio clips
 

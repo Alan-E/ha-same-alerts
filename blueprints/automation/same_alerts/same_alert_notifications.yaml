@@ -7,7 +7,9 @@ blueprint:
     Disturb (iOS critical alert, Android alarm stream); other alerts are
     normal, time-sensitive notifications. Updates and extensions follow the
     integration's update setting. When the alert audio clip is ready, the
-    notification is replaced quietly with a "Listen" button.
+    notification is replaced quietly with a "Listen" button. Optionally,
+    Amazon Echo devices speak chosen alert types out loud, and can play the
+    station's recording.
   domain: automation
   author: Alan-E
   source_url: https://github.com/Alan-E/ha-same-alerts/blob/main/blueprints/automation/same_alerts/same_alert_notifications.yaml
@@ -83,8 +85,205 @@ blueprint:
           default: []
           selector:
             action: {}
+    echo:
+      name: Amazon Echo devices
+      icon: mdi:speaker-message
+      collapsed: true
+      input:
+        echo_devices:
+          name: Echo devices
+          description: >
+            Echo devices (Alexa Devices integration) that speak alerts out
+            loud. Leave empty for no Echo announcements.
+          default: []
+          selector:
+            device:
+              integration: alexa_devices
+              multiple: true
+        echo_events:
+          name: Alert types to speak
+          description: >
+            Which alerts the Echos speak. Starts with every warning and
+            emergency; add watches you care about (for example Tornado Watch).
+            Only alerts that pass the integration's filters and notify are
+            spoken.
+          default:
+            - TOE
+            - AVW
+            - BZW
+            - BLU
+            - CAE
+            - CDW
+            - CEM
+            - CFW
+            - DSW
+            - EQW
+            - EVI
+            - EWW
+            - FRW
+            - FFW
+            - FSW
+            - FLW
+            - FZW
+            - HMW
+            - HWW
+            - HUW
+            - LEW
+            - LAE
+            - EAN
+            - NUW
+            - RHW
+            - SVR
+            - SPW
+            - SQW
+            - SMW
+            - SSW
+            - TOR
+            - TRW
+            - TSW
+            - VOW
+            - WSW
+          selector:
+            select:
+              multiple: true
+              sort: false
+              options:
+                - label: "911 Telephone Outage Emergency"
+                  value: TOE
+                - label: "Administrative Message"
+                  value: ADR
+                - label: "Avalanche Warning"
+                  value: AVW
+                - label: "Avalanche Watch"
+                  value: AVA
+                - label: "Blizzard Warning"
+                  value: BZW
+                - label: "Blue Alert"
+                  value: BLU
+                - label: "Child Abduction Emergency"
+                  value: CAE
+                - label: "Civil Danger Warning"
+                  value: CDW
+                - label: "Civil Emergency Message"
+                  value: CEM
+                - label: "Coastal Flood Warning"
+                  value: CFW
+                - label: "Coastal Flood Watch"
+                  value: CFA
+                - label: "Dust Storm Warning"
+                  value: DSW
+                - label: "Earthquake Warning"
+                  value: EQW
+                - label: "Evacuation Immediate"
+                  value: EVI
+                - label: "Extreme Wind Warning"
+                  value: EWW
+                - label: "Fire Warning"
+                  value: FRW
+                - label: "Flash Flood Statement"
+                  value: FFS
+                - label: "Flash Flood Warning"
+                  value: FFW
+                - label: "Flash Flood Watch"
+                  value: FFA
+                - label: "Flash Freeze Warning"
+                  value: FSW
+                - label: "Flood Statement"
+                  value: FLS
+                - label: "Flood Warning"
+                  value: FLW
+                - label: "Flood Watch"
+                  value: FLA
+                - label: "Freeze Warning"
+                  value: FZW
+                - label: "Hazardous Materials Warning"
+                  value: HMW
+                - label: "High Wind Warning"
+                  value: HWW
+                - label: "High Wind Watch"
+                  value: HWA
+                - label: "Hurricane Local Statement"
+                  value: HLS
+                - label: "Hurricane Warning"
+                  value: HUW
+                - label: "Hurricane Watch"
+                  value: HUA
+                - label: "Law Enforcement Warning"
+                  value: LEW
+                - label: "Local Area Emergency"
+                  value: LAE
+                - label: "National Emergency Message"
+                  value: EAN
+                - label: "National Information Center"
+                  value: NIC
+                - label: "Network Notification Message"
+                  value: NMN
+                - label: "Nuclear Power Plant Warning"
+                  value: NUW
+                - label: "Radiological Hazard Warning"
+                  value: RHW
+                - label: "Severe Thunderstorm Warning"
+                  value: SVR
+                - label: "Severe Thunderstorm Watch"
+                  value: SVA
+                - label: "Severe Weather Statement"
+                  value: SVS
+                - label: "Shelter In-Place Warning"
+                  value: SPW
+                - label: "Snow Squall Warning"
+                  value: SQW
+                - label: "Special Marine Warning"
+                  value: SMW
+                - label: "Special Weather Statement"
+                  value: SPS
+                - label: "Storm Surge Warning"
+                  value: SSW
+                - label: "Storm Surge Watch"
+                  value: SSA
+                - label: "Tornado Warning"
+                  value: TOR
+                - label: "Tornado Watch"
+                  value: TOA
+                - label: "Tropical Storm Warning"
+                  value: TRW
+                - label: "Tropical Storm Watch"
+                  value: TRA
+                - label: "Tsunami Warning"
+                  value: TSW
+                - label: "Tsunami Watch"
+                  value: TSA
+                - label: "Volcano Warning"
+                  value: VOW
+                - label: "Winter Storm Warning"
+                  value: WSW
+                - label: "Winter Storm Watch"
+                  value: WSA
+        echo_recording:
+          name: Play the station recording
+          description: >
+            Off: the Echos speak the alert's headline and counties. On: they
+            also play the station's recording when it's ready, a minute or two
+            later. Amazon downloads the recording over the internet, so while
+            it plays this turns on Home Assistant Cloud's Remote UI (if it's
+            off) and turns it back off afterward. Needs a Home Assistant Cloud
+            subscription, the public address below, and same-receiver 0.4.1 or
+            later. Recordings longer than 4 minutes aren't played.
+          default: false
+          selector:
+            boolean: {}
+        public_url:
+          name: Public address of Home Assistant
+          description: >
+            Your Remote UI address, for example https://abcd1234.ui.nabu.casa
+            (Settings → Home Assistant Cloud → Remote access). Only needed to
+            play the recording.
+          default: ""
+          selector:
+            text:
+              type: url
 
-mode: queued
+# parallel: playing a recording waits for it to finish, which must not hold up a new alert.
+mode: parallel
 max: 10
 max_exceeded: warning
 
@@ -95,6 +294,10 @@ variables:
   android_alarm_stream: !input android_alarm_stream
   clip_followup: !input clip_followup
   tap_url: !input tap_url
+  echo_devices: !input echo_devices
+  echo_events: !input echo_events
+  echo_recording: !input echo_recording
+  public_url: !input public_url
   # Prefer the state carried by the trigger; fall back to the entity's current state.
   alert: >-
     {{ dict(trigger.to_state.attributes) if (trigger.to_state is defined and trigger.to_state)
@@ -131,6 +334,19 @@ actions:
         {%- if kind == 'update' and alert.updated_headline is defined %} Replaces: {{ alert.updated_headline }}.{% endif %}
       listen_actions: >
         {{ [{'action': 'URI', 'title': 'Listen', 'uri': audio_url}] if audio_url else [] }}
+      # The Speak entity of each chosen Echo, when this alert type is one to speak.
+      echo_targets: >-
+        {%- set ns = namespace(t=[]) -%}
+        {%- if alert.event_code | default('') in echo_events -%}
+          {%- for d in echo_devices -%}
+            {%- set ns.t = ns.t + (device_entities(d) | select('match', '^notify\\..*_speak$') | list) -%}
+          {%- endfor -%}
+        {%- endif -%}
+        {{ ns.t }}
+      # Spoken counties without the state abbreviation ("Charlotte County, FL" -> "Charlotte County")
+      spoken: >-
+        {{ title }}, for {{ (alert.active_location_names | default([]))
+           | map('regex_replace', ',\\s[A-Z]{2}$', '') | join(', ') or areas }}.
   - choose:
       # New alert or update that should notify
       - conditions:
@@ -169,6 +385,16 @@ actions:
                     title: "{{ title }}"
                     message: "{{ message }}"
                     data: "{{ push_data }}"
+          - if:
+              - condition: template
+                value_template: "{{ echo_targets | count > 0 }}"
+            then:
+              - action: notify.send_message
+                continue_on_error: true
+                target:
+                  entity_id: "{{ echo_targets }}"
+                data:
+                  message: "{{ spoken }}"
           - choose: []
             default: !input extra_actions
       # Audio clip ready: replace the notification quietly; press and hold plays it (iOS).
@@ -201,3 +427,44 @@ actions:
                     title: "{{ title }}"
                     message: "{{ message }} Audio ready."
                     data: "{{ push_data }}"
+  # Echo: play the station recording. Amazon fetches it from the public address,
+  # so Remote UI is turned on for the length of the recording if it was off.
+  # Clip events always carry notify "none" (the phone update is quiet), so the
+  # Echo alert-type list alone decides.
+  - if:
+      - condition: template
+        value_template: >
+          {{ kind == 'clip' and echo_recording
+             and echo_targets | count > 0 and public_url | trim | length > 0
+             and alert.clip_proxy_url | default('') | length > 0
+             and (alert.clip_duration | default(0) | float(0)) <= 240 }}
+    then:
+      - variables:
+          remote_was_on: "{{ is_state('binary_sensor.remote_ui', 'on') }}"
+          audio_src: "{{ public_url | trim | regex_replace('/+$', '') ~ alert.clip_proxy_url }}"
+      - if:
+          - condition: template
+            value_template: "{{ not remote_was_on }}"
+        then:
+          - action: cloud.remote_connect
+            continue_on_error: true
+          - wait_template: "{{ is_state('binary_sensor.remote_ui', 'on') }}"
+            timeout: "00:00:30"
+          - delay:
+              seconds: 3
+      - action: notify.send_message
+        continue_on_error: true
+        target:
+          entity_id: "{{ echo_targets }}"
+        data:
+          message: >-
+            <speak>The station's message for the {{ alert.event | default('alert') | e }}.
+            <audio src="{{ audio_src | e }}"/></speak>
+      - if:
+          - condition: template
+            value_template: "{{ not remote_was_on }}"
+        then:
+          - delay:
+              seconds: "{{ (alert.clip_duration | default(60) | float(60)) | int + 30 }}"
+          - action: cloud.remote_disconnect
+            continue_on_error: true

@@ -119,6 +119,11 @@ The integration doesn't send notifications by itself; a blueprint does. A bluepr
      - **Open when tapped**: the dashboard to open when you tap an alert. Use the path from your browser's address bar after the Home Assistant address, for example `/lovelace/0` or `/dashboard-home/home`. Leave empty to open the app's default page.
      - **Add the audio when the clip is ready**: on (default). See below.
      - **Extra actions**: anything else to do when an alert arrives, like flashing lights or announcing on speakers. Optional.
+   - Under **Amazon Echo devices** (optional, needs the **Alexa Devices** integration):
+     - **Echo devices**: the Echos that speak alerts out loud. Leave empty for none.
+     - **Alert types to speak**: starts with every warning and emergency. Add watches you care about (for example **Tornado Watch**, **Hurricane Watch**); remove anything you don't want spoken.
+     - **Play the station recording**: off (default) = the Echos speak the headline and counties. On = they also play the station's recording when it's ready. See below.
+     - **Public address of Home Assistant**: only for the recording. Your Remote UI address, from **Settings → Home Assistant Cloud → Remote access**, for example `https://abcd1234.ui.nabu.casa`.
 3. Click **Save** and give it a name.
 
 ### What you'll get
@@ -126,7 +131,18 @@ The integration doesn't send notifications by itself; a blueprint does. A bluepr
 - **A new alert**: a notification titled with the alert and when it ends, and the counties and issue time as the text, e.g. title *Tornado Warning until 4:30 PM* (for an alert that ends on another day: *until 11:02 AM tomorrow*, or the weekday, *until Fri 8:00 PM*), text *Tornado Warning for Charlotte County, FL. Issued 3:42 PM by the National Weather Service.* Warnings (or whatever you picked under **Critical notifications for**) are critical: they sound even on silent. Others are time-sensitive (iOS) or high priority (Android).
 - **The audio**: a minute or two later, after the station finishes reading the alert, the same notification is replaced quietly with an "Audio ready" version. On iPhone, **press and hold** the notification to play the recording right there (give it a few seconds to load). Tapping it opens your **Open when tapped** dashboard, like the first notification; the dashboard card in section 6 also has a ▶ Listen link. Playing the audio from Android notifications hasn't been tested.
 - **An extension or update**: replaces the earlier notification for the same alert.
+- **Echo devices** (if set up): the chosen Echos say the headline and counties, for example *Tornado Watch until 8:49 PM, for Charlotte County, Sarasota County*, when the alert arrives. With **Play the station recording** on, they play the station's recording a minute or two later.
 - A repeat of the same broadcast (stations repeat alerts) doesn't notify again.
+
+### Playing the recording on Echos
+
+An Echo can't play a file from your home network. Amazon's servers download the recording, so it has to be reachable from the internet at an `https://` address. With **Play the station recording** on, the automation:
+
+1. turns on Home Assistant Cloud's **Remote UI** if it's off,
+2. tells the Echos to play the recording through Home Assistant (the link has a long random code in it, like the phone notifications' audio link),
+3. turns Remote UI back off once the recording has finished (about the recording's length plus 30 seconds), if it was off before.
+
+This needs a Home Assistant Cloud subscription, and same-receiver 0.4.1 or later: Amazon only plays 48 kbps MP3s at 16, 22.05 or 24 kHz, and from 0.4.1 the receiver saves recordings at 24 kHz. Recordings longer than 4 minutes (Amazon's limit) aren't played; the Echos still say the headline.
 
 ### Allow critical alerts on the phone
 
