@@ -112,7 +112,7 @@ The integration doesn't send notifications by itself; a blueprint does. A bluepr
 1. **Settings → Automations & scenes → Blueprints**, click **SAME weather radio alert notifications**.
 2. Fill in:
    - **Alert event entity**: `event.same_alerts_alert` (the "Alert" entity of your entry).
-   - **Phones**: pick each phone and tablet. These are the `notify` entities the Companion app creates, named after the device.
+   - **Phones**: pick each phone and tablet. These are the `notify` entities the Companion app creates, named after the device. Can be left empty for an Echo-only automation (see below).
    - Open **Settings** (collapsed) for the rest:
      - **Critical alert volume (iOS)**: how loud critical alerts are on iPhone and iPad. Default full volume.
      - **Use the alarm stream for critical alerts (Android)**: on (default), so critical alerts play like an alarm clock in silent mode.
@@ -133,6 +133,10 @@ The integration doesn't send notifications by itself; a blueprint does. A bluepr
 - **An extension or update**: replaces the earlier notification for the same alert.
 - **Echo devices** (if set up): the chosen Echos say the headline and counties, for example *Tornado Watch until 8:49 PM, for Charlotte County, Sarasota County*, when the alert arrives. With **Play the station recording** on, they play the station's recording a minute or two later.
 - A repeat of the same broadcast (stations repeat alerts) doesn't notify again.
+
+### Different alert types for different Echos
+
+One automation speaks the same alert types on all its Echos. To give an Echo its own list (for example, a bedroom Echo that speaks only Tornado and Hurricane Warnings), create another automation from the blueprint with **Phones** left empty, pick that Echo and its alert types, and save. Phones are notified only by the automation that lists them, so they still get each alert once. Don't pick the same Echo in two automations, or it speaks the alert twice.
 
 ### Playing the recording on Echos
 

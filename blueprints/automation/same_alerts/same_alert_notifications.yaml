@@ -29,7 +29,11 @@ blueprint:
               integration: same_alerts
         phones:
           name: Phones
-          description: Mobile app notify entities (Companion app) to notify.
+          description: >
+            Mobile app notify entities (Companion app) to notify. Leave empty
+            for an automation that only speaks on Echo devices, for example a
+            second automation with its own alert types for another Echo.
+          default: []
           selector:
             entity:
               domain: notify
