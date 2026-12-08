@@ -266,9 +266,25 @@ blueprint:
           name: Sound before non-warnings
           description: >
             A sound the Echos play before speaking a watch, statement or other
-            non-warning alert. Warnings and emergencies are spoken right away.
+            non-warning alert.
             Any sound from Amazon's Alexa Skills Kit Sound Library can be typed
             in as its soundbank:// address.
+          default: none
+          selector:
+            select:
+              custom_value: true
+              options:
+                - label: "No sound"
+                  value: none
+                - label: "Bell"
+                  value: soundbank://soundlibrary/alarms/beeps_and_bloops/bell_02
+                - label: "Chimes"
+                  value: soundbank://soundlibrary/alarms/chimes_and_bells/chimes_bells_01
+        echo_sound_warning:
+          name: Sound before warnings
+          description: >
+            A sound the Echos play before speaking a warning or emergency.
+            Same choices as above.
           default: none
           selector:
             select:
@@ -319,6 +335,7 @@ variables:
   echo_devices: !input echo_devices
   echo_events: !input echo_events
   echo_sound: !input echo_sound
+  echo_sound_warning: !input echo_sound_warning
   echo_recording: !input echo_recording
   public_url: !input public_url
   # Prefer the state carried by the trigger; fall back to the entity's current state.
@@ -370,10 +387,11 @@ actions:
       spoken: >-
         {{ title }}, for {{ (alert.active_location_names | default([]))
            | map('regex_replace', ',\\s[A-Z]{2}$', '') | join(', ') or areas }}.
-      # Non-warnings (anything but W and E significance) get the chosen sound first.
+      # The chosen sound first: one for warnings and emergencies (W, E), one for everything else.
       echo_message: >-
-        {%- set sound = echo_sound | default('none') | trim -%}
-        {%- if sound not in ['', 'none'] and alert.significance | default('') not in ['W', 'E'] -%}
+        {%- set warning = alert.significance | default('') in ['W', 'E'] -%}
+        {%- set sound = ((echo_sound_warning if warning else echo_sound) | default('none', true) | trim) -%}
+        {%- if sound not in ['', 'none'] -%}
           <speak><audio src="{{ sound | e }}"/> {{ spoken | e }}</speak>
         {%- else -%}
           {{ spoken }}
