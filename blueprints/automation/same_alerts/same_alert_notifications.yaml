@@ -300,6 +300,25 @@ blueprint:
                   value: soundbank://soundlibrary/alarms/chimes_and_bells/chimes_bells_01
                 - label: "Alarm"
                   value: soundbank://soundlibrary/scifi/amzn_sfx_scifi_alarm_03
+        echo_warning_volume_change:
+          name: Raise the volume for warnings
+          description: >
+            Turn the Echos up for warnings and emergencies, then back to their
+            earlier volume once the alert has been spoken. An Echo that's
+            already at or above the volume below is left alone.
+          default: false
+          selector:
+            boolean: {}
+        echo_warning_volume:
+          name: Warning volume
+          description: The Echo volume (1–10) for warnings and emergencies.
+          default: 7
+          selector:
+            number:
+              min: 1
+              max: 10
+              step: 1
+              mode: slider
         echo_recording:
           name: Play the station recording
           description: >
@@ -340,6 +359,8 @@ variables:
   echo_events: !input echo_events
   echo_sound: !input echo_sound
   echo_sound_warning: !input echo_sound_warning
+  echo_warning_volume_change: !input echo_warning_volume_change
+  echo_warning_volume: !input echo_warning_volume
   echo_recording: !input echo_recording
   public_url: !input public_url
   # Prefer the state carried by the trigger; fall back to the entity's current state.
@@ -438,6 +459,38 @@ actions:
                     title: "{{ title }}"
                     message: "{{ message }}"
                     data: "{{ push_data }}"
+          # Warning volume: the Echos' media players that are below it, with their volume now.
+          - variables:
+              echo_volume: "{{ (echo_warning_volume | float(7)) / 10 }}"
+              echo_raised: >-
+                {%- set ns = namespace(l=[]) -%}
+                {%- if echo_warning_volume_change and alert.significance | default('') in ['W', 'E'] -%}
+                  {%- for n in echo_targets -%}
+                    {%- for mp in device_entities(device_id(n)) | select('match', '^media_player\\.') -%}
+                      {%- set v = state_attr(mp, 'volume_level') -%}
+                      {%- if v is number and v < (echo_warning_volume | float(7)) / 10 -%}
+                        {%- set ns.l = ns.l + [{'entity_id': mp, 'volume': v}] -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {{ ns.l }}
+              # Rough time to finish speaking: a lead-in sound, then about 12 characters a second.
+              echo_done_at: >-
+                {{ as_timestamp(now()) + 4 + (8 if echo_message.startswith('<speak>') else 0)
+                   + (spoken | length) / 12 }}
+          - if:
+              - condition: template
+                value_template: "{{ echo_raised | count > 0 }}"
+            then:
+              - action: media_player.volume_set
+                continue_on_error: true
+                target:
+                  entity_id: "{{ echo_raised | map(attribute='entity_id') | list }}"
+                data:
+                  volume_level: "{{ echo_volume }}"
+              - delay:
+                  seconds: 1
           - if:
               - condition: template
                 value_template: "{{ echo_targets | count > 0 }}"
@@ -450,6 +503,22 @@ actions:
                   message: "{{ echo_message }}"
           - choose: []
             default: !input extra_actions
+          # Back to each Echo's earlier volume once the alert has been spoken.
+          - if:
+              - condition: template
+                value_template: "{{ echo_raised | count > 0 }}"
+            then:
+              - delay:
+                  seconds: "{{ [0, (echo_done_at | float(0)) + 1 - as_timestamp(now())] | max | int }}"
+              - repeat:
+                  for_each: "{{ echo_raised }}"
+                  sequence:
+                    - action: media_player.volume_set
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ repeat.item.entity_id }}"
+                      data:
+                        volume_level: "{{ repeat.item.volume }}"
       # Audio clip ready: replace the notification quietly; press and hold plays it (iOS).
       # A tap opens tap_url: the app doesn't play an audio link opened by a tap.
       - conditions:
