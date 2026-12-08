@@ -262,6 +262,24 @@ blueprint:
                   value: WSW
                 - label: "Winter Storm Watch"
                   value: WSA
+        echo_sound:
+          name: Sound before non-warnings
+          description: >
+            A sound the Echos play before speaking a watch, statement or other
+            non-warning alert. Warnings and emergencies are spoken right away.
+            Any sound from Amazon's Alexa Skills Kit Sound Library can be typed
+            in as its soundbank:// address.
+          default: none
+          selector:
+            select:
+              custom_value: true
+              options:
+                - label: "No sound"
+                  value: none
+                - label: "Bell"
+                  value: soundbank://soundlibrary/alarms/beeps_and_bloops/bell_02
+                - label: "Chimes"
+                  value: soundbank://soundlibrary/alarms/chimes_and_bells/chimes_bells_01
         echo_recording:
           name: Play the station recording
           description: >
@@ -300,6 +318,7 @@ variables:
   tap_url: !input tap_url
   echo_devices: !input echo_devices
   echo_events: !input echo_events
+  echo_sound: !input echo_sound
   echo_recording: !input echo_recording
   public_url: !input public_url
   # Prefer the state carried by the trigger; fall back to the entity's current state.
@@ -351,6 +370,14 @@ actions:
       spoken: >-
         {{ title }}, for {{ (alert.active_location_names | default([]))
            | map('regex_replace', ',\\s[A-Z]{2}$', '') | join(', ') or areas }}.
+      # Non-warnings (anything but W and E significance) get the chosen sound first.
+      echo_message: >-
+        {%- set sound = echo_sound | default('none') | trim -%}
+        {%- if sound not in ['', 'none'] and alert.significance | default('') not in ['W', 'E'] -%}
+          <speak><audio src="{{ sound | e }}"/> {{ spoken | e }}</speak>
+        {%- else -%}
+          {{ spoken }}
+        {%- endif -%}
   - choose:
       # New alert or update that should notify
       - conditions:
@@ -398,7 +425,7 @@ actions:
                 target:
                   entity_id: "{{ echo_targets }}"
                 data:
-                  message: "{{ spoken }}"
+                  message: "{{ echo_message }}"
           - choose: []
             default: !input extra_actions
       # Audio clip ready: replace the notification quietly; press and hold plays it (iOS).
