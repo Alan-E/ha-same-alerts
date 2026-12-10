@@ -140,7 +140,7 @@ The integration doesn't send notifications by itself; a blueprint does. A bluepr
 
 ### Different alert types for different Echos
 
-One automation speaks the same alert types, for the same areas, on all its Echos. To give an Echo its own list (or its own **Areas to speak**) (for example, a bedroom Echo that speaks only Tornado and Hurricane Warnings), create another automation from the blueprint with **Phones** left empty, pick that Echo and its alert types, and save. Phones are notified only by the automation that lists them, so they still get each alert once. Don't pick the same Echo in two automations, or it speaks the alert twice.
+One automation speaks the same alert types, for the same areas, on all its Echos. To give an Echo its own alert types or areas (for example, a bedroom Echo that speaks only Tornado and Hurricane Warnings, or only for your own county), create another automation from the blueprint with **Phones** left empty, pick that Echo and its alert types, and save. Phones are notified only by the automation that lists them, so they still get each alert once. Don't pick the same Echo in two automations, or it speaks the alert twice.
 
 ### Playing the recording on Echos
 
