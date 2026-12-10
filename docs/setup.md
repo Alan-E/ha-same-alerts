@@ -122,6 +122,7 @@ The integration doesn't send notifications by itself; a blueprint does. A bluepr
    - Under **Amazon Echo devices** (optional, needs the **Alexa Devices** integration):
      - **Echo devices**: the Echos that speak alerts out loud. Leave empty for none.
      - **Alert types to speak**: starts with every warning and emergency. Add watches you care about (for example **Tornado Watch**, **Hurricane Watch**); remove anything you don't want spoken.
+     - **Areas to speak**: leave empty to speak alerts for every area the integration monitors. To narrow it, type in the 6-digit SAME codes of the areas these Echos should speak for, for example `012015` for Charlotte County, FL. The Echos then speak only when the alert covers one of them. Phones still get alerts for every monitored area.
      - **Sound before non-warnings**: a sound the Echos play before a watch, statement or other non-warning alert (**Bell**, **Chimes**, **Alarm**, or any `soundbank://` address from Amazon's [Alexa Skills Kit Sound Library](https://developer.amazon.com/en-US/docs/alexa/custom-skills/ask-soundlibrary.html)). Default: no sound.
      - **Sound before warnings**: the same for warnings and emergencies, chosen separately. Default: no sound.
      - **Raise the volume for warnings** and **Warning volume** (1–10, default 7): turns the Echos up for warnings and emergencies, then back to their earlier volume once the alert has been spoken (about 15–20 seconds). An Echo already at or above that volume is left alone. Off by default.
@@ -139,7 +140,7 @@ The integration doesn't send notifications by itself; a blueprint does. A bluepr
 
 ### Different alert types for different Echos
 
-One automation speaks the same alert types on all its Echos. To give an Echo its own list (for example, a bedroom Echo that speaks only Tornado and Hurricane Warnings), create another automation from the blueprint with **Phones** left empty, pick that Echo and its alert types, and save. Phones are notified only by the automation that lists them, so they still get each alert once. Don't pick the same Echo in two automations, or it speaks the alert twice.
+One automation speaks the same alert types, for the same areas, on all its Echos. To give an Echo its own list (or its own **Areas to speak**) (for example, a bedroom Echo that speaks only Tornado and Hurricane Warnings), create another automation from the blueprint with **Phones** left empty, pick that Echo and its alert types, and save. Phones are notified only by the automation that lists them, so they still get each alert once. Don't pick the same Echo in two automations, or it speaks the alert twice.
 
 ### Playing the recording on Echos
 
